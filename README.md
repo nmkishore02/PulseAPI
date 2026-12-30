@@ -20,7 +20,11 @@ The project has two halves:
 
 Results are from the recorded run of 2026-12-30. See the [test execution report](docs/qa/test-execution-report.md) and the [Newman HTML report](docs/qa/reports/newman-report.html).
 
-The same figures are shown as charts in the [QA results dashboard](docs/qa/dashboard.html). Download the file and open it in a browser; GitHub displays HTML files as source code.
+**View online:**
+
+- [QA results dashboard](https://nmkishore02.github.io/PulseAPI/qa/dashboard.html) - the same figures as charts
+- [Newman HTML report](https://nmkishore02.github.io/PulseAPI/qa/reports/newman-report.html) - every request, response and assertion
+- [All QA documentation](https://nmkishore02.github.io/PulseAPI/)
 
 ## Technology
 
