@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseAPI - QA documentation</title>
+<style>
+  :root { color-scheme: light; --page: #f9f9f9; --surface: #ffffff; --text: #191919; --text-2: #666666; --border: rgba(11,11,11,0.10); --hover: #f1f1f1; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --text: #efefef; --text-2: #9c9c9c; --border: rgba(255,255,255,0.10); --hover: #262626; }
+  }
+  body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 56px; }
+  h1 { font-size: 26px; margin: 0 0 6px; font-weight: 650; }
+  p { color: var(--text-2); margin: 0 0 24px; }
+  .list { display: grid; gap: 10px; }
+  .card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; color: inherit; text-decoration: none; }
+  .card:hover, .card:focus-visible { background: var(--hover); }
+  .card strong { display: block; font-weight: 600; }
+  .card span { color: var(--text-2); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PulseAPI</h1>
+  <p>A product inventory REST API built with Spring Boot and MySQL, and the QA work done on it:
+     142 test cases automated in Postman, 669 assertions passed, 13 defects found.</p>
+  <div class="list">
+    <a class="card" href="qa/dashboard.html"><strong>QA results dashboard</strong><span>Pass rate, coverage by type, status codes and defects by severity, as charts.</span></a>
+    <a class="card" href="qa/reports/newman-report.html"><strong>Newman HTML report</strong><span>Every request, response and assertion of the recorded run.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI/blob/main/docs/qa/test-plan.md"><strong>Test plan</strong><span>Scope, approach, techniques, environment, entry and exit criteria.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI/blob/main/docs/qa/test-scenarios.md"><strong>Test scenarios</strong><span>Positive and negative scenarios linked to test cases.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI/blob/main/docs/qa/test-cases.md"><strong>Test cases</strong><span>All 142 test cases with expected and actual results.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI/blob/main/docs/qa/bug-reports.md"><strong>Bug reports</strong><span>13 defects with steps, expected, actual, fix and retest.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI/blob/main/docs/qa/test-execution-report.md"><strong>Test execution report</strong><span>Results of the recorded run.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI/blob/main/docs/qa/api-testing-summary.md"><strong>API testing summary</strong><span>Outcome, coverage, defect statistics and limits.</span></a>
+    <a class="card" href="https://github.com/nmkishore02/PulseAPI"><strong>Source code on GitHub</strong><span>Spring Boot application, Postman collection and README.</span></a>
+  </div>
+</main>
+</body>
+</html>
