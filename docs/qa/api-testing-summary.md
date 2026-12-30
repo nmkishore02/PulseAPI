@@ -118,3 +118,4 @@ None of these blocks release of the current scope.
 | Bug reports | [bug-reports.md](bug-reports.md) |
 | Test execution report | [test-execution-report.md](test-execution-report.md) |
 | Newman HTML report | [reports/newman-report.html](reports/newman-report.html) |
+| QA results dashboard | [dashboard.html](dashboard.html) |

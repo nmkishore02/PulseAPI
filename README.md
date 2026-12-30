@@ -20,6 +20,8 @@ The project has two halves:
 
 Results are from the recorded run of 2026-12-30. See the [test execution report](docs/qa/test-execution-report.md) and the [Newman HTML report](docs/qa/reports/newman-report.html).
 
+The same figures are shown as charts in the [QA results dashboard](docs/qa/dashboard.html). Download the file and open it in a browser; GitHub displays HTML files as source code.
+
 ## Technology
 
 | Purpose | Technology |
@@ -275,6 +277,7 @@ npx -p newman -p newman-reporter-htmlextra newman run postman/PulseAPI.postman_c
 | [Bug reports](docs/qa/bug-reports.md) | 13 defects with steps, expected, actual, fix and retest |
 | [Test execution report](docs/qa/test-execution-report.md) | Results of the recorded run |
 | [API testing summary](docs/qa/api-testing-summary.md) | Outcome, coverage, defect statistics, limits |
+| [QA results dashboard](docs/qa/dashboard.html) | One page with pass rate, coverage by type, status codes and defects by severity |
 | [Newman HTML report](docs/qa/reports/newman-report.html) | Every request, response and assertion of the run |
 
 ### Notable defects found

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseAPI - QA Results Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.10);
+    --track: #f1f1f1;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --good-text: #006c10;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface: #191919;
+      --text: #efefef;
+      --text-2: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255, 255, 255, 0.10);
+      --track: #262626;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --good-text: #53c556;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
+  .sub { color: var(--text-2); margin: 0 0 24px; }
+  .sub a { color: inherit; }
+  h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  .note { color: var(--text-2); font-size: 12.5px; margin: 0 0 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 12px; }
+  .tile .label { color: var(--text-2); font-size: 12.5px; }
+  .tile .value { font-size: 30px; font-weight: 650; line-height: 1.15; margin: 6px 0 2px; }
+  .tile .detail { color: var(--text-2); font-size: 12.5px; }
+  .tile .detail.good { color: var(--good-text); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .wide { margin-bottom: 12px; }
+
+  /* Horizontal bars: label | track | value */
+  .bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 10px 12px; align-items: center; }
+  .bars .name { color: var(--text); white-space: nowrap; }
+  .bars .name small { color: var(--text-2); font-size: 12px; }
+  .bars .track { height: 14px; display: flex; gap: 2px; border-left: 1px solid var(--axis); }
+  .bars .fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bars .fill.s2 { background: var(--series-2); }
+  .bars .fill.mid { border-radius: 0; }
+  .bars .num { color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .bars .num small { color: var(--text-2); font-size: 12px; }
+  .bars .row { display: contents; cursor: default; }
+  .bars .row:hover .name { text-decoration: underline; text-decoration-color: var(--axis); }
+
+  .legend { display: flex; gap: 16px; color: var(--text-2); font-size: 12.5px; margin: 0 0 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--text-2); font-weight: 500; font-size: 12.5px; padding: 6px 10px 8px 0; border-bottom: 1px solid var(--axis); }
+  td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 10px; }
+  tfoot td { font-weight: 600; border-top: 1px solid var(--axis); }
+  .scroll { overflow-x: auto; }
+  .chip { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; font-size: 12px; white-space: nowrap; }
+  code { font: 12.5px ui-monospace, Consolas, monospace; }
+
+  #tip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--text); color: var(--surface);
+    padding: 6px 9px; border-radius: 6px; font-size: 12.5px; max-width: 260px;
+  }
+  footer { color: var(--text-2); font-size: 12.5px; margin-top: 20px; }
+  footer a { color: inherit; }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>PulseAPI - QA Results Dashboard</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <section class="tiles" id="tiles" aria-label="Headline figures"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Test cases by type</h2>
+      <p class="note">Negative and boundary cases together are two thirds of the suite.</p>
+      <div class="bars" id="byType"></div>
+    </div>
+    <div class="card">
+      <h2>Defects by severity</h2>
+      <p class="note">All high and medium defects are fixed and retested.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Closed</span><span><i style="background:var(--series-2)"></i>Open</span></div>
+      <div class="bars" id="bySeverity"></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Responses by status code</h2>
+      <p class="note">What the API returned across the 142 requests. A 500 would count as a defect.</p>
+      <div class="bars" id="byStatus"></div>
+    </div>
+    <div class="card">
+      <h2>Requests by HTTP method</h2>
+      <p class="note">All five methods are exercised on both resources.</p>
+      <div class="bars" id="byMethod"></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Results by folder</h2>
+    <p class="note">One folder of the Postman collection per row.</p>
+    <div class="scroll">
+      <table id="folders">
+        <thead><tr><th>Folder</th><th class="n">Test cases</th><th class="n">Assertions</th><th class="n">Failed</th><th class="n">Pass rate</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Defects</h2>
+    <p class="note">Full steps, expected and actual results are in the bug reports.</p>
+    <div class="scroll">
+      <table id="defects">
+        <thead><tr><th>ID</th><th>Defect</th><th>Severity</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Source: recorded Newman run and the QA documents in this folder -
+    <a href="test-execution-report.md">execution report</a>,
+    <a href="test-cases.md">test cases</a>,
+    <a href="bug-reports.md">bug reports</a>,
+    <a href="reports/newman-report.html">Newman HTML report</a>.
+    The figures on this page are fixed to that run; they do not update by themselves.
+  </footer>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+// Figures from the recorded Newman run of 2026-12-30 (docs/qa/test-execution-report.md)
+// and from docs/qa/bug-reports.md.
+const DATA = {
+  run: { date: "2026-12-30", build: "PulseAPI 0.0.1-SNAPSHOT", runner: "Newman 6.2.3", durationSec: 12, avgMs: 12, maxMs: 79 },
+  endpoints: { tested: 12, total: 12 },
+  folders: [
+    { name: "00 Setup", cases: 1, assertions: 5, failed: 0 },
+    { name: "01 Categories - Positive", cases: 10, assertions: 54, failed: 0 },
+    { name: "02 Categories - Negative", cases: 25, assertions: 121, failed: 0 },
+    { name: "03 Categories - Boundary", cases: 10, assertions: 44, failed: 0 },
+    { name: "04 Products - Positive", cases: 26, assertions: 125, failed: 0 },
+    { name: "05 Products - Negative", cases: 38, assertions: 184, failed: 0 },
+    { name: "06 Products - Boundary", cases: 22, assertions: 99, failed: 0 },
+    { name: "07 Relationship and Cleanup", cases: 10, assertions: 37, failed: 0 }
+  ],
+  types: [
+    { name: "Negative", cases: 63 }, { name: "Positive", cases: 36 }, { name: "Boundary", cases: 32 },
+    { name: "Relationship and cleanup", cases: 10 }, { name: "Setup", cases: 1 }
+  ],
+  status: [
+    { code: 200, text: "OK", n: 50 }, { code: 201, text: "Created", n: 5 }, { code: 204, text: "No Content", n: 5 },
+    { code: 400, text: "Bad Request", n: 56 }, { code: 404, text: "Not Found", n: 14 },
+    { code: 405, text: "Method Not Allowed", n: 1 }, { code: 409, text: "Conflict", n: 9 },
+    { code: 415, text: "Unsupported Media Type", n: 2 }
+  ],
+  methods: [
+    { name: "GET", n: 49 }, { name: "POST", n: 48 }, { name: "PATCH", n: 25 }, { name: "PUT", n: 10 }, { name: "DELETE", n: 10 }
+  ],
+  defects: [
+    ["BUG-001", "Duplicate category name returns 500 instead of 409", "High", "Closed"],
+    ["BUG-002", "Missing category name returns 500 instead of 400", "High", "Closed"],
+    ["BUG-003", "Category can be created with an empty name", "High", "Closed"],
+    ["BUG-004", "Error responses contain no message", "Medium", "Closed"],
+    ["BUG-005", "Decimal stock quantity is silently truncated", "High", "Closed"],
+    ["BUG-006", "Price format differs between create and read responses", "Low", "Closed"],
+    ["BUG-007", "Wrong-type field is reported as invalid JSON", "Low", "Closed"],
+    ["BUG-008", "Search treats % and _ as wildcards", "Medium", "Closed"],
+    ["BUG-009", "Very large page number returns 500", "High", "Closed"],
+    ["BUG-010", "Numbers sent as quoted strings are accepted", "Low", "Open"],
+    ["BUG-011", "Blank name produces two error messages for one field", "Low", "Open"],
+    ["BUG-012", "Out-of-range integer is reported as invalid JSON", "Low", "Open"],
+    ["BUG-013", "PATCH cannot clear an optional field", "Low", "Open"]
+  ]
+};
+
+const sum = (list, key) => list.reduce((total, item) => total + item[key], 0);
+const pct = (part, whole) => Math.round((part / whole) * 100) + "%";
+const el = (tag, props = {}, children = []) => {
+  const node = Object.assign(document.createElement(tag), props);
+  children.forEach(child => node.append(child));
+  return node;
+};
+
+const cases = sum(DATA.folders, "cases");
+const assertions = sum(DATA.folders, "assertions");
+const failed = sum(DATA.folders, "failed");
+const open = DATA.defects.filter(d => d[3] === "Open").length;
+const closed = DATA.defects.length - open;
+
+document.getElementById("subtitle").textContent =
+  `${DATA.run.build} · recorded run of ${DATA.run.date} · ${DATA.run.runner} · local environment`;
+
+// ---- Headline tiles ----
+const tiles = [
+  ["Assertion pass rate", pct(assertions - failed, assertions), `${assertions - failed} of ${assertions} passed`, failed === 0],
+  ["Test cases passed", `${cases}`, `of ${cases} executed`, false],
+  ["Endpoints tested", `${DATA.endpoints.tested}`, `of ${DATA.endpoints.total}`, false],
+  ["Defects found", `${DATA.defects.length}`, `${closed} closed, ${open} open`, false],
+  ["Average response", `${DATA.run.avgMs} ms`, `slowest ${DATA.run.maxMs} ms, run took ${DATA.run.durationSec} s`, false]
+];
+tiles.forEach(([label, value, detail, good]) => {
+  document.getElementById("tiles").append(el("div", { className: "card tile" }, [
+    el("div", { className: "label", textContent: label }),
+    el("div", { className: "value", textContent: value }),
+    el("div", { className: "detail" + (good ? " good" : ""), textContent: (good ? "✓ " : "") + detail })
+  ]));
+});
+
+// ---- Bar charts ----
+// rows: [{ name, sub, segments: [{ value, cls, tip }], label }]
+function bars(targetId, rows) {
+  const target = document.getElementById(targetId);
+  const max = Math.max(...rows.map(r => sum(r.segments, "value")));
+  rows.forEach(r => {
+    const name = el("div", { className: "name" }, [r.name]);
+    if (r.sub) name.append(" ", el("small", { textContent: r.sub }));
+    const track = el("div", { className: "track" });
+    const shown = r.segments.filter(s => s.value > 0);
+    shown.forEach((s, i) => {
+      const fill = el("div", { className: "fill " + (s.cls || "") + (i < shown.length - 1 ? " mid" : "") });
+      fill.style.width = (s.value / max) * 100 + "%";
+      fill.dataset.tip = s.tip;
+      track.append(fill);
+    });
+    const num = el("div", { className: "num" }, [r.label]);
+    if (r.labelSub) num.append(" ", el("small", { textContent: r.labelSub }));
+    const row = el("div", { className: "row" }, [name, track, num]);
+    row.dataset.tip = r.tip || shown.map(s => s.tip).join(" · ");
+    target.append(row);
+  });
+}
+
+bars("byType", DATA.types.map(t => ({
+  name: t.name, label: String(t.cases), labelSub: pct(t.cases, cases),
+  segments: [{ value: t.cases, tip: `${t.name}: ${t.cases} of ${cases} test cases (${pct(t.cases, cases)})` }]
+})));
+
+bars("bySeverity", ["High", "Medium", "Low"].map(sev => {
+  const all = DATA.defects.filter(d => d[2] === sev);
+  const isOpen = all.filter(d => d[3] === "Open").length;
+  const isClosed = all.length - isOpen;
+  return {
+    name: sev, label: String(all.length), labelSub: isOpen ? `${isClosed} closed, ${isOpen} open` : "all closed",
+    segments: [
+      { value: isClosed, tip: `${sev}: ${isClosed} closed` },
+      { value: isOpen, cls: "s2", tip: `${sev}: ${isOpen} open` }
+    ]
+  };
+}));
+
+bars("byStatus", DATA.status.map(s => ({
+  name: String(s.code), sub: s.text, label: String(s.n),
+  segments: [{ value: s.n, tip: `${s.code} ${s.text}: ${s.n} of ${cases} responses (${pct(s.n, cases)})` }]
+})));
+
+bars("byMethod", DATA.methods.map(m => ({
+  name: m.name, label: String(m.n), labelSub: pct(m.n, cases),
+  segments: [{ value: m.n, tip: `${m.name}: ${m.n} of ${cases} requests (${pct(m.n, cases)})` }]
+})));
+
+// ---- Tables ----
+const folderBody = document.querySelector("#folders tbody");
+DATA.folders.forEach(f => folderBody.append(el("tr", {}, [
+  el("td", { textContent: f.name }),
+  el("td", { className: "n", textContent: f.cases }),
+  el("td", { className: "n", textContent: f.assertions }),
+  el("td", { className: "n", textContent: f.failed }),
+  el("td", { className: "n", textContent: pct(f.assertions - f.failed, f.assertions) })
+])));
+document.querySelector("#folders tfoot").append(el("tr", {}, [
+  el("td", { textContent: "Total" }),
+  el("td", { className: "n", textContent: cases }),
+  el("td", { className: "n", textContent: assertions }),
+  el("td", { className: "n", textContent: failed }),
+  el("td", { className: "n", textContent: pct(assertions - failed, assertions) })
+]));
+
+const defectBody = document.querySelector("#defects tbody");
+DATA.defects.forEach(([id, title, severity, status]) => defectBody.append(el("tr", {}, [
+  el("td", {}, [el("code", { textContent: id })]),
+  el("td", { textContent: title }),
+  el("td", { textContent: severity }),
+  el("td", {}, [el("span", { className: "chip", textContent: (status === "Closed" ? "✓ " : "○ ") + status })])
+])));
+
+// ---- Hover tooltip ----
+const tip = document.getElementById("tip");
+document.addEventListener("mousemove", event => {
+  const source = event.target.closest("[data-tip]");
+  if (!source) { tip.style.display = "none"; return; }
+  tip.textContent = source.dataset.tip;
+  tip.style.display = "block";
+  const x = Math.min(event.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const y = Math.min(event.clientY + 16, window.innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+});
+</script>
+</body>
+</html>
