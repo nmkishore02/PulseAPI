@@ -1,0 +1,26 @@
+# Build output
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Local secrets - never commit
+application-local.properties
+db/setup-local.sql
+.env
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+
+# OS
+Thumbs.db
+.DS_Store

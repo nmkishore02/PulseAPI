@@ -1,0 +1,5204 @@
+{
+  "info": {
+    "_postman_id": "6d656137-c257-5cb6-ad79-6d177a28e781",
+    "name": "PulseAPI",
+    "description": "Functional test suite for the PulseAPI product inventory REST API.\n\n**How to run:** select the *PulseAPI Local* environment and run the whole collection in order (folders 00 to 07). The first request creates unique test data names, and the last folder deletes everything the run created, so it can be repeated.\n\n**Reusable scripts:** the collection-level *Tests* script checks response time, content type and the error contract after every request. JSON schemas are stored once as collection variables and reused by the request tests.\n\n**Environment variables:** `baseUrl` is set by hand; all others (`runId`, `categoryId`, `productId`, ...) are written by the scripts while the collection runs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Setup",
+      "description": "Checks the API is reachable and creates unique test data names for this run.",
+      "item": [
+        {
+          "name": "API is up",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Unique test data for this run, so the collection can be run again and again",
+                  "// without colliding with rows left in the database.",
+                  "const runId = Date.now().toString(36).toUpperCase();",
+                  "const pad = \"ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ\";",
+                  "",
+                  "pm.environment.set(\"runId\", runId);",
+                  "pm.environment.set(\"runIdLower\", runId.toLowerCase());",
+                  "pm.environment.set(\"categoryName\", \"QA Electronics \" + runId);",
+                  "pm.environment.set(\"categoryName2\", \"QA Books \" + runId);",
+                  "pm.environment.set(\"categoryNameRenamed\", \"QA Gadgets \" + runId);",
+                  "pm.environment.set(\"sku1\", \"QA-\" + runId + \"-1\");",
+                  "pm.environment.set(\"sku2\", \"QA-\" + runId + \"-2\");",
+                  "",
+                  "// Boundary values",
+                  "pm.environment.set(\"name2\", runId.slice(-2));                       // shortest valid category name",
+                  "pm.environment.set(\"name50\", (\"QA\" + runId + pad).slice(0, 50));    // longest valid category name",
+                  "pm.environment.set(\"name51\", (\"QA\" + runId + pad).slice(0, 51));",
+                  "pm.environment.set(\"text255\", \"d\".repeat(255));",
+                  "pm.environment.set(\"text256\", \"d\".repeat(256));",
+                  "pm.environment.set(\"text500\", \"d\".repeat(500));",
+                  "pm.environment.set(\"text501\", \"d\".repeat(501));",
+                  "pm.environment.set(\"sku3\", runId.slice(-3));                        // shortest valid SKU",
+                  "pm.environment.set(\"sku20\", (\"QA\" + runId + pad).slice(0, 20));     // longest valid SKU",
+                  "pm.environment.set(\"sku21\", (\"QA\" + runId + pad).slice(0, 21));",
+                  "pm.environment.set(\"productName100\", \"n\".repeat(100));",
+                  "pm.environment.set(\"productName101\", \"n\".repeat(101));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"OpenAPI document describes PulseAPI\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.info.title).to.eql(\"PulseAPI\");",
+                  "});",
+                  "",
+                  "pm.test(\"Run id was generated\", function () {",
+                  "    pm.expect(pm.environment.get(\"runId\")).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Categories - Positive",
+      "description": "Valid requests for every HTTP method.",
+      "item": [
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName}}\",\n  \"description\": \"Created by the Postman collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Category schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"categorySchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Body echoes the values sent\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"categoryName\"));",
+                  "    pm.expect(json.description).to.eql(\"Created by the Postman collection\");",
+                  "});",
+                  "",
+                  "pm.test(\"Location header points at the new category\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/v1/categories/\" + json.id + \"$\"));",
+                  "});",
+                  "",
+                  "pm.test(\"createdAt equals updatedAt on a new record\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.createdAt).to.eql(json.updatedAt);",
+                  "});",
+                  "",
+                  "pm.test(\"Save categoryId for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"categoryId\", json.id);",
+                  "});",
+                  "",
+                  "pm.test(\"Save categoryCreatedAt for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"categoryCreatedAt\", json.createdAt);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create category without description",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Category schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"categorySchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Description defaults to null\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.be.null;",
+                  "});",
+                  "",
+                  "pm.test(\"Save categoryId2 for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"categoryId2\", json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get category by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Category schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"categorySchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Returns the category that was created\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.eql(pm.environment.get(\"categoryId\"));",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"categoryName\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body is an array of categories\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array').that.is.not.empty;",
+                  "    const itemSchema = JSON.parse(pm.collectionVariables.get(\"categorySchema\"));",
+                  "    json.forEach(function (item) { pm.expect(tv4.validate(item, itemSchema), JSON.stringify(item)).to.be.true; });",
+                  "});",
+                  "",
+                  "pm.test(\"List contains both categories created in this run\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const ids = json.map(function (c) { return c.id; });",
+                  "    pm.expect(ids).to.include(pm.environment.get(\"categoryId\"));",
+                  "    pm.expect(ids).to.include(pm.environment.get(\"categoryId2\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace category (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryNameRenamed}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Category schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"categorySchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Name is replaced\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"categoryNameRenamed\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Description left out of a PUT becomes null\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.be.null;",
+                  "});",
+                  "",
+                  "pm.test(\"id and createdAt do not change\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.eql(pm.environment.get(\"categoryId\"));",
+                  "    pm.expect(json.createdAt).to.eql(pm.environment.get(\"categoryCreatedAt\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace category keeping its own name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryNameRenamed}}\",\n  \"description\": \"Same name, new description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"A category may keep its own name (no false duplicate)\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.eql(\"Same name, new description\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update description only (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Patched description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Category schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"categorySchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Description is changed\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.eql(\"Patched description\");",
+                  "});",
+                  "",
+                  "pm.test(\"Name is left untouched\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"categoryNameRenamed\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH with empty object changes nothing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Record is unchanged\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"categoryNameRenamed\"));",
+                  "    pm.expect(json.description).to.eql(\"Patched description\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name is trimmed on create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   QA Trim {{runId}}   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Surrounding spaces are removed\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(\"QA Trim \" + pm.environment.get(\"runId\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Save categoryIdTrim for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"categoryIdTrim\", json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the trimmed category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryIdTrim}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Categories - Negative",
+      "description": "Invalid input, missing records, duplicates and wrong HTTP usage.",
+      "item": [
+        {
+          "name": "Create without name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"No name supplied\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with empty name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with whitespace-only name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"     \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with null name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with name of the wrong type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": { \"nested\": true }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with empty object",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Broken\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Request body is missing or is not valid JSON\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Request body is missing or is not valid JSON\"));",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors is empty\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.fieldErrors).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with no body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Request body is missing or is not valid JSON\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Request body is missing or is not valid JSON\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with text/plain content type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "hello"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 415\", function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});",
+                  "",
+                  "pm.test(\"Message names the unsupported type\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.include(\"text/plain\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create duplicate name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with name '{{categoryName2}}' already exists\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with name '{{categoryName2}}' already exists\"));",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors is empty\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.fieldErrors).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create duplicate name in different case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"  qa books {{runIdLower}}  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Duplicate check ignores case and spaces\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.include(\"already exists\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace with another category's name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with name '{{categoryName2}}' already exists\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with name '{{categoryName2}}' already exists\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch to another category's name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace without name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"PUT needs a name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch with blank name",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get missing category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with id 999999999 was not found\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with id 999999999 was not found\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace missing category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/999999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Valid Name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with id 999999999 was not found\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with id 999999999 was not found\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch missing category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/999999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Valid Name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete missing category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get with non-numeric id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Parameter 'id' has an invalid value: 'abc'\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Parameter 'id' has an invalid value: 'abc'\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get with id 0",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get with negative id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/-1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE on the collection URL",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 405\", function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test(\"Message names the method\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.include(\"DELETE\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/unknown"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: No endpoint GET /api/v1/unknown\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"No endpoint GET /api/v1/unknown\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid data did not change the category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Record is exactly as the positive tests left it\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"categoryNameRenamed\"));",
+                  "    pm.expect(json.description).to.eql(\"Patched description\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Categories - Boundary",
+      "description": "Values just inside and just outside each limit. Rejected values are sent with POST (nothing is created); accepted values are applied with PATCH to the run's own category, so no extra rows are left behind.",
+      "item": [
+        {
+          "name": "Name of 1 character is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 1 character after trimming is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"  A  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 2 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Name has length 2\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 50 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name50}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Name has length 50\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.have.lengthOf(50);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 51 characters is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name51}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Description of 255 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"{{text255}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Description has length 255\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.have.lengthOf(255);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Description of 256 characters is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA Long {{runId}}\",\n  \"description\": \"{{text256}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: description\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"description\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Two invalid fields are both reported",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"description\": \"{{text256}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name, description\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\", \"description\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Id beyond 64-bit range is rejected",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/99999999999999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore second category name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Products - Positive",
+      "description": "Valid requests for every HTTP method, plus paging, sorting and filtering.",
+      "item": [
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku1}}\",\n  \"name\": \"QA Phone {{runId}}\",\n  \"description\": \"Created by the Postman collection\",\n  \"price\": 499.99,\n  \"stockQuantity\": 25,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Product schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"productSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Body echoes the values sent\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.sku).to.eql(pm.environment.get(\"sku1\"));",
+                  "    pm.expect(json.name).to.eql(\"QA Phone \" + pm.environment.get(\"runId\"));",
+                  "    pm.expect(json.price).to.eql(499.99);",
+                  "    pm.expect(json.stockQuantity).to.eql(25);",
+                  "});",
+                  "",
+                  "pm.test(\"Category summary matches the category used\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.category.id).to.eql(pm.environment.get(\"categoryId\"));",
+                  "    pm.expect(json.category.name).to.eql(pm.environment.get(\"categoryNameRenamed\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Location header points at the new product\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/v1/products/\" + json.id + \"$\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Save productId for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"productId\", json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create product with lower-case SKU and zero stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"  qa-{{runIdLower}}-2  \",\n  \"name\": \"QA Book {{runId}}\",\n  \"price\": 29.5,\n  \"stockQuantity\": 0,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Product schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"productSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"SKU is trimmed and stored in upper case\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.sku).to.eql(pm.environment.get(\"sku2\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Zero stock is allowed\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.stockQuantity).to.eql(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Price is returned with two decimal places\", function () {",
+                  "    pm.expect(pm.response.text()).to.include('\"price\":29.50');",
+                  "});",
+                  "",
+                  "pm.test(\"Save productId2 for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"productId2\", json.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get product by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Product schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"productSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Returns the product that was created\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.eql(pm.environment.get(\"productId\"));",
+                  "    pm.expect(json.sku).to.eql(pm.environment.get(\"sku1\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List products with defaults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Page schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"pageSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Defaults are page 0 and size 20\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.page).to.eql(0);",
+                  "    pm.expect(json.size).to.eql(20);",
+                  "    pm.expect(json.first).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Content is never longer than the page size\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.content.length).to.be.at.most(json.size);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Page schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"pageSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Only this run's two products are returned\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(2);",
+                  "    json.content.forEach(function (p) { pm.expect(p.category.id).to.eql(pm.environment.get(\"categoryId\")); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "First page of size 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&size=1&page=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Page schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"pageSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Paging numbers are correct\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.content).to.have.lengthOf(1);",
+                  "    pm.expect(json.size).to.eql(1);",
+                  "    pm.expect(json.totalElements).to.eql(2);",
+                  "    pm.expect(json.totalPages).to.eql(2);",
+                  "    pm.expect(json.first).to.be.true;",
+                  "    pm.expect(json.last).to.be.false;",
+                  "});",
+                  "",
+                  "pm.test(\"Save firstPageProductId for later requests\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.environment.set(\"firstPageProductId\", json.content[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second page of size 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&size=1&page=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"It is the last page\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.page).to.eql(1);",
+                  "    pm.expect(json.first).to.be.false;",
+                  "    pm.expect(json.last).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"It holds a different product than page 0\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.content).to.have.lengthOf(1);",
+                  "    pm.expect(json.content[0].id).to.not.eql(pm.environment.get(\"firstPageProductId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Page beyond the end is empty",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&size=1&page=50"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Content is empty but totals are still reported\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.content).to.be.empty;",
+                  "    pm.expect(json.totalElements).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Largest page size 100",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?size=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Size is accepted\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.size).to.eql(100);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by price descending",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&sort=price,desc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Prices are in descending order\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const prices = json.content.map(function (p) { return p.price; });",
+                  "    pm.expect(prices).to.eql([499.99, 29.5]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by price ascending",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&sort=price,asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Prices are in ascending order\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const prices = json.content.map(function (p) { return p.price; });",
+                  "    pm.expect(prices).to.eql([29.5, 499.99]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort by name without direction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&sort=name"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Direction defaults to ascending\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const names = json.content.map(function (p) { return p.name; });",
+                  "    pm.expect(names[0]).to.include('QA Book');",
+                  "    pm.expect(names[1]).to.include('QA Phone');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by name, ignoring case",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?search={{runIdLower}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Both products of this run match\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(2);",
+                  "    json.content.forEach(function (p) { pm.expect(p.name).to.include(pm.environment.get(\"runId\")); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search with no match",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?search=no-such-product-{{runId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Empty page, not an error\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.content).to.be.empty;",
+                  "    pm.expect(json.totalElements).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search treats % as ordinary text",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&search=%25",
+            "description": "Regression test for defect BUG-008: % used to act as a wildcard and match every product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"No product name contains a percent sign, so nothing matches\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search treats _ as ordinary text",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&search=_",
+            "description": "Regression test for defect BUG-008."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"No product name contains an underscore, so nothing matches\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by price range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&minPrice=100&maxPrice=1000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Only the product inside the range is returned\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(1);",
+                  "    pm.expect(json.content[0].price).to.be.within(100, 1000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price range is inclusive at both ends",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&minPrice=29.50&maxPrice=29.5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"The product priced exactly 29.50 is returned\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(1);",
+                  "    pm.expect(json.content[0].price).to.eql(29.5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by unknown category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId=999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Empty page, not an error\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All filters combined",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId={{categoryId}}&search=book&minPrice=1&maxPrice=100&sort=price,desc&size=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Exactly the book matches\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(1);",
+                  "    pm.expect(json.content[0].sku).to.eql(pm.environment.get(\"sku2\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace product (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku1}}\",\n  \"name\": \"QA Phone Pro {{runId}}\",\n  \"price\": 549.99,\n  \"stockQuantity\": 20,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Product schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"productSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Every field is replaced\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql(\"QA Phone Pro \" + pm.environment.get(\"runId\"));",
+                  "    pm.expect(json.price).to.eql(549.99);",
+                  "    pm.expect(json.stockQuantity).to.eql(20);",
+                  "});",
+                  "",
+                  "pm.test(\"Description left out of a PUT becomes null\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.be.null;",
+                  "});",
+                  "",
+                  "pm.test(\"A product may keep its own SKU\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.sku).to.eql(pm.environment.get(\"sku1\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update stock only (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQuantity\": 18\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Body matches the Product schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"productSchema\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Stock is changed\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.stockQuantity).to.eql(18);",
+                  "});",
+                  "",
+                  "pm.test(\"Other fields are left untouched\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.price).to.eql(549.99);",
+                  "    pm.expect(json.name).to.eql(\"QA Phone Pro \" + pm.environment.get(\"runId\"));",
+                  "    pm.expect(json.sku).to.eql(pm.environment.get(\"sku1\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update price only (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 7.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Price is changed and stock is untouched\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.price).to.eql(7.1);",
+                  "    pm.expect(json.stockQuantity).to.eql(18);",
+                  "});",
+                  "",
+                  "pm.test(\"Price is returned with two decimal places\", function () {",
+                  "    pm.expect(pm.response.text()).to.include('\"price\":7.10');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move product to another category (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{categoryId2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Category summary shows the new category\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.category.id).to.eql(pm.environment.get(\"categoryId2\"));",
+                  "    pm.expect(json.category.name).to.eql(pm.environment.get(\"categoryName2\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move product back (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Category is restored\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.category.id).to.eql(pm.environment.get(\"categoryId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Changes are persisted",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"A fresh GET shows the patched values\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.price).to.eql(7.1);",
+                  "    pm.expect(json.stockQuantity).to.eql(18);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Products - Negative",
+      "description": "Invalid bodies, invalid query parameters, duplicates and missing records.",
+      "item": [
+        {
+          "name": "Create with empty object",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku, name, price, stockQuantity, categoryId\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\", \"name\", \"price\", \"stockQuantity\", \"categoryId\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});",
+                  "",
+                  "pm.test(\"Exactly one error per missing field\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.fieldErrors).to.have.lengthOf(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create without price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"No price\",\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: price\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"price\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create without categoryId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"No category\",\n  \"price\": 1,\n  \"stockQuantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: categoryId\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"categoryId\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with unknown categoryId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"Ghost category\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": 999999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with id 999999999 does not exist\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with id 999999999 does not exist\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with text as price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"Text price\",\n  \"price\": \"abc\",\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: price\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"price\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with text as stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"Text stock\",\n  \"price\": 1,\n  \"stockQuantity\": \"ten\",\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: stockQuantity\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"stockQuantity\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with decimal stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "description": "Regression test for defect BUG-005: 1.5 used to be stored silently as 1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"Decimal stock\",\n  \"price\": 1,\n  \"stockQuantity\": 1.5,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: stockQuantity\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"stockQuantity\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with space in SKU",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA NEG 1\",\n  \"name\": \"Bad sku\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with symbol in SKU",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA_NEG!\",\n  \"name\": \"Bad sku\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with double hyphen in SKU",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA--NEG\",\n  \"name\": \"Bad sku\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with blank name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"   \",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sku\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Request body is missing or is not valid JSON\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Request body is missing or is not valid JSON\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with XML content type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "<product/>"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 415\", function () {",
+                  "    pm.response.to.have.status(415);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create duplicate SKU",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku1}}\",\n  \"name\": \"Duplicate\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Product with sku '{{sku1}}' already exists\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Product with sku '{{sku1}}' already exists\"));",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors is empty\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.fieldErrors).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create duplicate SKU in lower case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"qa-{{runIdLower}}-1\",\n  \"name\": \"Duplicate\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Product with sku '{{sku1}}' already exists\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Product with sku '{{sku1}}' already exists\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace with another product's SKU",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku2}}\",\n  \"name\": \"Steal sku\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Product with sku '{{sku2}}' already exists\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Product with sku '{{sku2}}' already exists\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch to another product's SKU",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace with missing fields",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Only a name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku, price, stockQuantity, categoryId\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\", \"price\", \"stockQuantity\", \"categoryId\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch with negative stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQuantity\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: stockQuantity\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"stockQuantity\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch with unknown category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 999999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with id 999999999 does not exist\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with id 999999999 does not exist\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get missing product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Product with id 999999999 was not found\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Product with id 999999999 was not found\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace missing product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/999999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-NEG-{{runId}}\",\n  \"name\": \"Valid\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patch missing product",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/999999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete missing product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/999999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get with non-numeric id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Parameter 'id' has an invalid value: 'abc'\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Parameter 'id' has an invalid value: 'abc'\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with negative page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=-1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: page\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"page\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with page above the limit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=100001"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: page\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"page\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with page at the 32-bit maximum",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=2147483647&size=100",
+            "description": "Regression test for defect BUG-009: this request used to return 500."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: page\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"page\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with size 0",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?size=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: size\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"size\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with size 101",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?size=101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: size\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"size\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with non-numeric size",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?size=abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Parameter 'size' has an invalid value: 'abc'\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Parameter 'size' has an invalid value: 'abc'\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with unknown sort field",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?sort=password"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Message lists the allowed fields\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.include(\"sort must be one of\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with invalid sort direction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?sort=price,up"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: sort direction must be asc or desc\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"sort direction must be asc or desc\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with minPrice above maxPrice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?minPrice=50&maxPrice=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: minPrice must not be greater than maxPrice\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"minPrice must not be greater than maxPrice\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with negative minPrice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?minPrice=-1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: minPrice\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"minPrice\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List with non-numeric categoryId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?categoryId=abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid data did not change the product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Record is exactly as the positive tests left it\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.sku).to.eql(pm.environment.get(\"sku1\"));",
+                  "    pm.expect(json.price).to.eql(7.1);",
+                  "    pm.expect(json.stockQuantity).to.eql(18);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No product was created by the invalid requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?search=QA-NEG&size=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Search by the negative-test names finds nothing\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.content.filter(function (p) { return p.sku.indexOf('QA-NEG') === 0; })).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Products - Boundary",
+      "description": "Values just inside and just outside each limit. Rejected values are sent with POST (nothing is created); accepted values are applied with PATCH to the run's own product.",
+      "item": [
+        {
+          "name": "Page 100000 is accepted",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?page=100000&size=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Highest page number returns an empty page\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.page).to.eql(100000);",
+                  "    pm.expect(json.content).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price 0 is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": 0,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: price\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"price\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price -0.01 is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": -0.01,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: price\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"price\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price 0.01 is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 0.01\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Lowest price is stored\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.price).to.eql(0.01);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price 9999999.99 is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 9999999.99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Highest price is stored\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.price).to.eql(9999999.99);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price 10000000.00 is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": 10000000.00,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: price\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"price\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price with 3 decimals is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": 1.999,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: price\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"price\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock -1 is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": 1,\n  \"stockQuantity\": -1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: stockQuantity\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"stockQuantity\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock 0 is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQuantity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Lowest stock is stored\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.stockQuantity).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock 1000000 is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQuantity\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Highest stock is stored\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.stockQuantity).to.eql(1000000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock 1000001 is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": 1,\n  \"stockQuantity\": 1000001,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: stockQuantity\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"stockQuantity\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock beyond 32-bit range is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"price\": 1,\n  \"stockQuantity\": 99999999999,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SKU of 2 characters is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"AB\",\n  \"name\": \"Boundary\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SKU of 3 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku3}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"SKU has length 3\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.sku).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SKU of 20 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku20}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"SKU has length 20\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.sku).to.have.lengthOf(20);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SKU of 21 characters is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{sku21}}\",\n  \"name\": \"Boundary\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: sku\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"sku\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 1 character is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"B\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 2 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TV\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Name has length 2\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 100 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{productName100}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Name has length 100\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.have.lengthOf(100);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name of 101 characters is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"{{productName101}}\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: name\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"name\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Description of 501 characters is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"QA-BND-{{runId}}\",\n  \"name\": \"Boundary\",\n  \"description\": \"{{text501}}\",\n  \"price\": 1,\n  \"stockQuantity\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"fieldErrors reports: description\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "    const reported = json.fieldErrors.map(function (f) { return f.field; });",
+                  "    [\"description\"].forEach(function (name) { pm.expect(reported).to.include(name); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Description of 500 characters is accepted",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"{{text500}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Description has length 500\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.description).to.have.lengthOf(500);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Relationship and Cleanup",
+      "description": "Checks the rule between categories and products, then deletes everything this run created and proves it is gone.",
+      "item": [
+        {
+          "name": "Category with products cannot be deleted",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Category with id {{categoryId}} still has products and cannot be deleted\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Category with id {{categoryId}} still has products and cannot be deleted\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Category still exists after refused delete",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete first product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted product is gone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message is: Product with id {{productId}} was not found\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.eql(pm.variables.replaceIn(\"Product with id {{productId}} was not found\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleting the same product again returns 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete second product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId2}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty category can now be deleted",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted category is gone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete second category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryId2}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nothing from this run is left",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products?search={{runId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"No product of this run remains\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.totalElements).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level script: runs after EVERY request, so these checks are written once.",
+          "pm.test(\"[common] Response time is below 2000 ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "",
+          "const bodyText = pm.response.text();",
+          "",
+          "if (pm.response.code === 204) {",
+          "    pm.test(\"[common] 204 response has no body\", function () {",
+          "        pm.expect(bodyText).to.eql(\"\");",
+          "    });",
+          "}",
+          "",
+          "if (bodyText.length > 0) {",
+          "    pm.test(\"[common] Content-Type is application/json\", function () {",
+          "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+          "    });",
+          "}",
+          "",
+          "if (pm.response.code >= 400) {",
+          "    pm.test(\"[common] Error body follows the error contract\", function () {",
+          "        pm.response.to.have.jsonSchema(JSON.parse(pm.collectionVariables.get(\"errorSchema\")));",
+          "        const error = pm.response.json();",
+          "        pm.expect(error.status, \"status field equals the HTTP status\").to.eql(pm.response.code);",
+          "        pm.expect(error.path, \"path field equals the requested path\")",
+          "            .to.eql(pm.variables.replaceIn(pm.request.url.getPath()));",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "categorySchema",
+      "value": "{\"type\": \"object\", \"required\": [\"id\", \"name\", \"description\", \"createdAt\", \"updatedAt\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\", \"minLength\": 2, \"maxLength\": 50}, \"description\": {\"type\": [\"string\", \"null\"], \"maxLength\": 255}, \"createdAt\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}, \"updatedAt\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}}, \"additionalProperties\": false}"
+    },
+    {
+      "key": "productSchema",
+      "value": "{\"type\": \"object\", \"required\": [\"id\", \"sku\", \"name\", \"description\", \"price\", \"stockQuantity\", \"category\", \"createdAt\", \"updatedAt\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"sku\": {\"type\": \"string\", \"pattern\": \"^[A-Z0-9]+(-[A-Z0-9]+)*$\"}, \"name\": {\"type\": \"string\", \"minLength\": 2, \"maxLength\": 100}, \"description\": {\"type\": [\"string\", \"null\"], \"maxLength\": 500}, \"price\": {\"type\": \"number\", \"minimum\": 0.01, \"maximum\": 9999999.99}, \"stockQuantity\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1000000}, \"category\": {\"type\": \"object\", \"required\": [\"id\", \"name\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}}, \"additionalProperties\": false}, \"createdAt\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}, \"updatedAt\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}}, \"additionalProperties\": false}"
+    },
+    {
+      "key": "pageSchema",
+      "value": "{\"type\": \"object\", \"required\": [\"content\", \"page\", \"size\", \"totalElements\", \"totalPages\", \"first\", \"last\"], \"properties\": {\"content\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"sku\", \"name\", \"description\", \"price\", \"stockQuantity\", \"category\", \"createdAt\", \"updatedAt\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"sku\": {\"type\": \"string\", \"pattern\": \"^[A-Z0-9]+(-[A-Z0-9]+)*$\"}, \"name\": {\"type\": \"string\", \"minLength\": 2, \"maxLength\": 100}, \"description\": {\"type\": [\"string\", \"null\"], \"maxLength\": 500}, \"price\": {\"type\": \"number\", \"minimum\": 0.01, \"maximum\": 9999999.99}, \"stockQuantity\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1000000}, \"category\": {\"type\": \"object\", \"required\": [\"id\", \"name\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}}, \"additionalProperties\": false}, \"createdAt\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}, \"updatedAt\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}}, \"additionalProperties\": false}}, \"page\": {\"type\": \"integer\", \"minimum\": 0}, \"size\": {\"type\": \"integer\", \"minimum\": 1}, \"totalElements\": {\"type\": \"integer\", \"minimum\": 0}, \"totalPages\": {\"type\": \"integer\", \"minimum\": 0}, \"first\": {\"type\": \"boolean\"}, \"last\": {\"type\": \"boolean\"}}, \"additionalProperties\": false}"
+    },
+    {
+      "key": "errorSchema",
+      "value": "{\"type\": \"object\", \"required\": [\"timestamp\", \"status\", \"error\", \"message\", \"path\", \"fieldErrors\"], \"properties\": {\"timestamp\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\"}, \"status\": {\"type\": \"integer\"}, \"error\": {\"type\": \"string\"}, \"message\": {\"type\": \"string\", \"minLength\": 1}, \"path\": {\"type\": \"string\"}, \"fieldErrors\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"field\", \"message\"], \"properties\": {\"field\": {\"type\": \"string\"}, \"message\": {\"type\": \"string\"}}, \"additionalProperties\": false}}}, \"additionalProperties\": false}"
+    }
+  ]
+}

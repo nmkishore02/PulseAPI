@@ -1,0 +1,956 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="PulseAPI" tests="142" time="1.782">
+  <testsuite name="00 Setup / API is up" id="3ec12430-b027-4936-87aa-e4eab94e669f" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.027">
+    <testcase name="[common] Response time is below 2000 ms" time="0.027" classname="00SetupApiIsUp"/>
+    <testcase name="[common] Content-Type is application/json" time="0.027" classname="00SetupApiIsUp"/>
+    <testcase name="Status code is 200" time="0.027" classname="00SetupApiIsUp"/>
+    <testcase name="OpenAPI document describes PulseAPI" time="0.027" classname="00SetupApiIsUp"/>
+    <testcase name="Run id was generated" time="0.027" classname="00SetupApiIsUp"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Create category" id="bed037cc-b45d-4e53-823b-37d0aad34a05" timestamp="2026-12-30T10:15:22.081Z" tests="9" failures="0" errors="0" time="0.079">
+    <testcase name="[common] Response time is below 2000 ms" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="Status code is 201" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="Body matches the Category schema" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="Body echoes the values sent" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="Location header points at the new category" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="createdAt equals updatedAt on a new record" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="Save categoryId for later requests" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+    <testcase name="Save categoryCreatedAt for later requests" time="0.079" classname="01CategoriesPositiveCreateCategory"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Create category without description" id="b3e2cd39-165f-40b0-889d-f2d05580d9f0" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.019">
+    <testcase name="[common] Response time is below 2000 ms" time="0.019" classname="01CategoriesPositiveCreateCategoryWithoutDescription"/>
+    <testcase name="[common] Content-Type is application/json" time="0.019" classname="01CategoriesPositiveCreateCategoryWithoutDescription"/>
+    <testcase name="Status code is 201" time="0.019" classname="01CategoriesPositiveCreateCategoryWithoutDescription"/>
+    <testcase name="Body matches the Category schema" time="0.019" classname="01CategoriesPositiveCreateCategoryWithoutDescription"/>
+    <testcase name="Description defaults to null" time="0.019" classname="01CategoriesPositiveCreateCategoryWithoutDescription"/>
+    <testcase name="Save categoryId2 for later requests" time="0.019" classname="01CategoriesPositiveCreateCategoryWithoutDescription"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Get category by id" id="97449e97-3409-447d-83ca-a9298841d4e2" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="01CategoriesPositiveGetCategoryById"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="01CategoriesPositiveGetCategoryById"/>
+    <testcase name="Status code is 200" time="0.018" classname="01CategoriesPositiveGetCategoryById"/>
+    <testcase name="Body matches the Category schema" time="0.018" classname="01CategoriesPositiveGetCategoryById"/>
+    <testcase name="Returns the category that was created" time="0.018" classname="01CategoriesPositiveGetCategoryById"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / List categories" id="d0a8346c-f122-4da6-b58f-2510dd46db71" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.022">
+    <testcase name="[common] Response time is below 2000 ms" time="0.022" classname="01CategoriesPositiveListCategories"/>
+    <testcase name="[common] Content-Type is application/json" time="0.022" classname="01CategoriesPositiveListCategories"/>
+    <testcase name="Status code is 200" time="0.022" classname="01CategoriesPositiveListCategories"/>
+    <testcase name="Body is an array of categories" time="0.022" classname="01CategoriesPositiveListCategories"/>
+    <testcase name="List contains both categories created in this run" time="0.022" classname="01CategoriesPositiveListCategories"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Replace category (PUT)" id="f1a6eb52-d8d5-4f5d-a7e5-2a8182fd8665" timestamp="2026-12-30T10:15:22.081Z" tests="7" failures="0" errors="0" time="0.025">
+    <testcase name="[common] Response time is below 2000 ms" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+    <testcase name="[common] Content-Type is application/json" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+    <testcase name="Status code is 200" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+    <testcase name="Body matches the Category schema" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+    <testcase name="Name is replaced" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+    <testcase name="Description left out of a PUT becomes null" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+    <testcase name="id and createdAt do not change" time="0.025" classname="01CategoriesPositiveReplaceCategoryPut"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Replace category keeping its own name" id="4330208e-08d8-4be2-bde4-e2978747a155" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.020">
+    <testcase name="[common] Response time is below 2000 ms" time="0.020" classname="01CategoriesPositiveReplaceCategoryKeepingItsOwnName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.020" classname="01CategoriesPositiveReplaceCategoryKeepingItsOwnName"/>
+    <testcase name="Status code is 200" time="0.020" classname="01CategoriesPositiveReplaceCategoryKeepingItsOwnName"/>
+    <testcase name="A category may keep its own name (no false duplicate)" time="0.020" classname="01CategoriesPositiveReplaceCategoryKeepingItsOwnName"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Update description only (PATCH)" id="4bfeccc8-ad4e-45c2-a917-d7cd615ab553" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.020">
+    <testcase name="[common] Response time is below 2000 ms" time="0.020" classname="01CategoriesPositiveUpdateDescriptionOnlyPatch"/>
+    <testcase name="[common] Content-Type is application/json" time="0.020" classname="01CategoriesPositiveUpdateDescriptionOnlyPatch"/>
+    <testcase name="Status code is 200" time="0.020" classname="01CategoriesPositiveUpdateDescriptionOnlyPatch"/>
+    <testcase name="Body matches the Category schema" time="0.020" classname="01CategoriesPositiveUpdateDescriptionOnlyPatch"/>
+    <testcase name="Description is changed" time="0.020" classname="01CategoriesPositiveUpdateDescriptionOnlyPatch"/>
+    <testcase name="Name is left untouched" time="0.020" classname="01CategoriesPositiveUpdateDescriptionOnlyPatch"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / PATCH with empty object changes nothing" id="0cedda10-94d8-4526-8779-02efcef7021a" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="01CategoriesPositivePatchWithEmptyObjectChangesNothing"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="01CategoriesPositivePatchWithEmptyObjectChangesNothing"/>
+    <testcase name="Status code is 200" time="0.011" classname="01CategoriesPositivePatchWithEmptyObjectChangesNothing"/>
+    <testcase name="Record is unchanged" time="0.011" classname="01CategoriesPositivePatchWithEmptyObjectChangesNothing"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Name is trimmed on create" id="bd780652-f102-4e19-9a31-d2c73809c6b2" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.017">
+    <testcase name="[common] Response time is below 2000 ms" time="0.017" classname="01CategoriesPositiveNameIsTrimmedOnCreate"/>
+    <testcase name="[common] Content-Type is application/json" time="0.017" classname="01CategoriesPositiveNameIsTrimmedOnCreate"/>
+    <testcase name="Status code is 201" time="0.017" classname="01CategoriesPositiveNameIsTrimmedOnCreate"/>
+    <testcase name="Surrounding spaces are removed" time="0.017" classname="01CategoriesPositiveNameIsTrimmedOnCreate"/>
+    <testcase name="Save categoryIdTrim for later requests" time="0.017" classname="01CategoriesPositiveNameIsTrimmedOnCreate"/>
+  </testsuite>
+  <testsuite name="01 Categories - Positive / Delete the trimmed category" id="142b1029-8290-4854-bae2-07088ea4747f" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.022">
+    <testcase name="[common] Response time is below 2000 ms" time="0.022" classname="01CategoriesPositiveDeleteTheTrimmedCategory"/>
+    <testcase name="[common] 204 response has no body" time="0.022" classname="01CategoriesPositiveDeleteTheTrimmedCategory"/>
+    <testcase name="Status code is 204" time="0.022" classname="01CategoriesPositiveDeleteTheTrimmedCategory"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create without name" id="24884a15-7636-42f6-88fe-30e9ba4b71bd" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="02CategoriesNegativeCreateWithoutName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="02CategoriesNegativeCreateWithoutName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="02CategoriesNegativeCreateWithoutName"/>
+    <testcase name="Status code is 400" time="0.008" classname="02CategoriesNegativeCreateWithoutName"/>
+    <testcase name="fieldErrors reports: name" time="0.008" classname="02CategoriesNegativeCreateWithoutName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with empty name" id="b63a7cf5-aa7d-4a02-b4e0-dc34065e1b0c" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="02CategoriesNegativeCreateWithEmptyName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="02CategoriesNegativeCreateWithEmptyName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="02CategoriesNegativeCreateWithEmptyName"/>
+    <testcase name="Status code is 400" time="0.008" classname="02CategoriesNegativeCreateWithEmptyName"/>
+    <testcase name="fieldErrors reports: name" time="0.008" classname="02CategoriesNegativeCreateWithEmptyName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with whitespace-only name" id="73e1358a-d09f-4634-98f2-20f86c01d71c" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="02CategoriesNegativeCreateWithWhitespaceOnlyName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="02CategoriesNegativeCreateWithWhitespaceOnlyName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="02CategoriesNegativeCreateWithWhitespaceOnlyName"/>
+    <testcase name="Status code is 400" time="0.006" classname="02CategoriesNegativeCreateWithWhitespaceOnlyName"/>
+    <testcase name="fieldErrors reports: name" time="0.006" classname="02CategoriesNegativeCreateWithWhitespaceOnlyName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with null name" id="7b2ef54a-c28a-470c-8c19-6a4ac0b29eef" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="02CategoriesNegativeCreateWithNullName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="02CategoriesNegativeCreateWithNullName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="02CategoriesNegativeCreateWithNullName"/>
+    <testcase name="Status code is 400" time="0.004" classname="02CategoriesNegativeCreateWithNullName"/>
+    <testcase name="fieldErrors reports: name" time="0.004" classname="02CategoriesNegativeCreateWithNullName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with name of the wrong type" id="07058630-1dad-4eb2-b43b-aaf99d92c39d" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="02CategoriesNegativeCreateWithNameOfTheWrongType"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="02CategoriesNegativeCreateWithNameOfTheWrongType"/>
+    <testcase name="[common] Error body follows the error contract" time="0.011" classname="02CategoriesNegativeCreateWithNameOfTheWrongType"/>
+    <testcase name="Status code is 400" time="0.011" classname="02CategoriesNegativeCreateWithNameOfTheWrongType"/>
+    <testcase name="fieldErrors reports: name" time="0.011" classname="02CategoriesNegativeCreateWithNameOfTheWrongType"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with empty object" id="ac637109-45ab-449d-9c96-4e48a373408b" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="02CategoriesNegativeCreateWithEmptyObject"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="02CategoriesNegativeCreateWithEmptyObject"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="02CategoriesNegativeCreateWithEmptyObject"/>
+    <testcase name="Status code is 400" time="0.009" classname="02CategoriesNegativeCreateWithEmptyObject"/>
+    <testcase name="fieldErrors reports: name" time="0.009" classname="02CategoriesNegativeCreateWithEmptyObject"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with malformed JSON" id="4af223bf-58c8-4848-868c-db08f0382a35" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="02CategoriesNegativeCreateWithMalformedJson"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="02CategoriesNegativeCreateWithMalformedJson"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="02CategoriesNegativeCreateWithMalformedJson"/>
+    <testcase name="Status code is 400" time="0.006" classname="02CategoriesNegativeCreateWithMalformedJson"/>
+    <testcase name="Error message is: Request body is missing or is not valid JSON" time="0.006" classname="02CategoriesNegativeCreateWithMalformedJson"/>
+    <testcase name="fieldErrors is empty" time="0.006" classname="02CategoriesNegativeCreateWithMalformedJson"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with no body" id="6d58b3db-e4ad-44b1-8891-878828c0881c" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="02CategoriesNegativeCreateWithNoBody"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="02CategoriesNegativeCreateWithNoBody"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="02CategoriesNegativeCreateWithNoBody"/>
+    <testcase name="Status code is 400" time="0.009" classname="02CategoriesNegativeCreateWithNoBody"/>
+    <testcase name="Error message is: Request body is missing or is not valid JSON" time="0.009" classname="02CategoriesNegativeCreateWithNoBody"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create with text/plain content type" id="3fdaf8f5-813c-4b85-82f3-625eee287ab4" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="[common] Response time is below 2000 ms" time="0.007" classname="02CategoriesNegativeCreateWithTextPlainContentType"/>
+    <testcase name="[common] Content-Type is application/json" time="0.007" classname="02CategoriesNegativeCreateWithTextPlainContentType"/>
+    <testcase name="[common] Error body follows the error contract" time="0.007" classname="02CategoriesNegativeCreateWithTextPlainContentType"/>
+    <testcase name="Status code is 415" time="0.007" classname="02CategoriesNegativeCreateWithTextPlainContentType"/>
+    <testcase name="Message names the unsupported type" time="0.007" classname="02CategoriesNegativeCreateWithTextPlainContentType"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create duplicate name" id="ec737a72-4500-4224-9923-6473de275a07" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.017">
+    <testcase name="[common] Response time is below 2000 ms" time="0.017" classname="02CategoriesNegativeCreateDuplicateName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.017" classname="02CategoriesNegativeCreateDuplicateName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.017" classname="02CategoriesNegativeCreateDuplicateName"/>
+    <testcase name="Status code is 409" time="0.017" classname="02CategoriesNegativeCreateDuplicateName"/>
+    <testcase name="Error message is: Category with name '{{categoryName2}}' already exists" time="0.017" classname="02CategoriesNegativeCreateDuplicateName"/>
+    <testcase name="fieldErrors is empty" time="0.017" classname="02CategoriesNegativeCreateDuplicateName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Create duplicate name in different case" id="c688726f-06aa-4b69-bb39-0466a2c6dddc" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="02CategoriesNegativeCreateDuplicateNameInDifferentCase"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="02CategoriesNegativeCreateDuplicateNameInDifferentCase"/>
+    <testcase name="[common] Error body follows the error contract" time="0.013" classname="02CategoriesNegativeCreateDuplicateNameInDifferentCase"/>
+    <testcase name="Status code is 409" time="0.013" classname="02CategoriesNegativeCreateDuplicateNameInDifferentCase"/>
+    <testcase name="Duplicate check ignores case and spaces" time="0.013" classname="02CategoriesNegativeCreateDuplicateNameInDifferentCase"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Replace with another category's name" id="3d599719-5e51-42fb-99d8-7b5ce7a6db9f" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="02CategoriesNegativeReplaceWithAnotherCategorysName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="02CategoriesNegativeReplaceWithAnotherCategorysName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="02CategoriesNegativeReplaceWithAnotherCategorysName"/>
+    <testcase name="Status code is 409" time="0.009" classname="02CategoriesNegativeReplaceWithAnotherCategorysName"/>
+    <testcase name="Error message is: Category with name '{{categoryName2}}' already exists" time="0.009" classname="02CategoriesNegativeReplaceWithAnotherCategorysName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Patch to another category's name" id="d7a80bc4-a524-4125-b7d8-7e29e37fa108" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.016">
+    <testcase name="[common] Response time is below 2000 ms" time="0.016" classname="02CategoriesNegativePatchToAnotherCategorysName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.016" classname="02CategoriesNegativePatchToAnotherCategorysName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.016" classname="02CategoriesNegativePatchToAnotherCategorysName"/>
+    <testcase name="Status code is 409" time="0.016" classname="02CategoriesNegativePatchToAnotherCategorysName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Replace without name" id="6aeb7707-aa1c-461d-8841-4c1e6246e5a1" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="02CategoriesNegativeReplaceWithoutName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="02CategoriesNegativeReplaceWithoutName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="02CategoriesNegativeReplaceWithoutName"/>
+    <testcase name="Status code is 400" time="0.006" classname="02CategoriesNegativeReplaceWithoutName"/>
+    <testcase name="fieldErrors reports: name" time="0.006" classname="02CategoriesNegativeReplaceWithoutName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Patch with blank name" id="2d0caf1d-fd94-4e15-9b83-e5fd5ca503bf" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="02CategoriesNegativePatchWithBlankName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="02CategoriesNegativePatchWithBlankName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="02CategoriesNegativePatchWithBlankName"/>
+    <testcase name="Status code is 400" time="0.009" classname="02CategoriesNegativePatchWithBlankName"/>
+    <testcase name="fieldErrors reports: name" time="0.009" classname="02CategoriesNegativePatchWithBlankName"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Get missing category" id="aed70263-5408-40e7-ae26-35026f9518e2" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="02CategoriesNegativeGetMissingCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="02CategoriesNegativeGetMissingCategory"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="02CategoriesNegativeGetMissingCategory"/>
+    <testcase name="Status code is 404" time="0.009" classname="02CategoriesNegativeGetMissingCategory"/>
+    <testcase name="Error message is: Category with id 999999999 was not found" time="0.009" classname="02CategoriesNegativeGetMissingCategory"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Replace missing category" id="ab01dcc8-e826-4dab-8b5d-7818516c5160" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="02CategoriesNegativeReplaceMissingCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="02CategoriesNegativeReplaceMissingCategory"/>
+    <testcase name="[common] Error body follows the error contract" time="0.013" classname="02CategoriesNegativeReplaceMissingCategory"/>
+    <testcase name="Status code is 404" time="0.013" classname="02CategoriesNegativeReplaceMissingCategory"/>
+    <testcase name="Error message is: Category with id 999999999 was not found" time="0.013" classname="02CategoriesNegativeReplaceMissingCategory"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Patch missing category" id="5a616c7f-9cc2-4f16-b0f8-3bb4a9563411" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="02CategoriesNegativePatchMissingCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="02CategoriesNegativePatchMissingCategory"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="02CategoriesNegativePatchMissingCategory"/>
+    <testcase name="Status code is 404" time="0.010" classname="02CategoriesNegativePatchMissingCategory"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Delete missing category" id="53415216-1b3e-47f2-b6e6-aef732cd3449" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="02CategoriesNegativeDeleteMissingCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.012" classname="02CategoriesNegativeDeleteMissingCategory"/>
+    <testcase name="[common] Error body follows the error contract" time="0.012" classname="02CategoriesNegativeDeleteMissingCategory"/>
+    <testcase name="Status code is 404" time="0.012" classname="02CategoriesNegativeDeleteMissingCategory"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Get with non-numeric id" id="0885ea14-f56f-42b1-95f9-3dd112b112b1" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="02CategoriesNegativeGetWithNonNumericId"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="02CategoriesNegativeGetWithNonNumericId"/>
+    <testcase name="[common] Error body follows the error contract" time="0.011" classname="02CategoriesNegativeGetWithNonNumericId"/>
+    <testcase name="Status code is 400" time="0.011" classname="02CategoriesNegativeGetWithNonNumericId"/>
+    <testcase name="Error message is: Parameter 'id' has an invalid value: 'abc'" time="0.011" classname="02CategoriesNegativeGetWithNonNumericId"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Get with id 0" id="7a29ff99-1e71-4737-8b6b-e7fa2ea9aecc" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="02CategoriesNegativeGetWithId0"/>
+    <testcase name="[common] Content-Type is application/json" time="0.012" classname="02CategoriesNegativeGetWithId0"/>
+    <testcase name="[common] Error body follows the error contract" time="0.012" classname="02CategoriesNegativeGetWithId0"/>
+    <testcase name="Status code is 404" time="0.012" classname="02CategoriesNegativeGetWithId0"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Get with negative id" id="ff3010b3-8284-4743-a006-4a8d7b51ff70" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="02CategoriesNegativeGetWithNegativeId"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="02CategoriesNegativeGetWithNegativeId"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="02CategoriesNegativeGetWithNegativeId"/>
+    <testcase name="Status code is 404" time="0.010" classname="02CategoriesNegativeGetWithNegativeId"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / DELETE on the collection URL" id="d4cb6004-05e1-4222-b467-89fe46e54b99" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="02CategoriesNegativeDeleteOnTheCollectionUrl"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="02CategoriesNegativeDeleteOnTheCollectionUrl"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="02CategoriesNegativeDeleteOnTheCollectionUrl"/>
+    <testcase name="Status code is 405" time="0.010" classname="02CategoriesNegativeDeleteOnTheCollectionUrl"/>
+    <testcase name="Message names the method" time="0.010" classname="02CategoriesNegativeDeleteOnTheCollectionUrl"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Unknown URL" id="cd4c46c1-7c4e-4850-a9b0-12afab556402" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="02CategoriesNegativeUnknownUrl"/>
+    <testcase name="[common] Content-Type is application/json" time="0.012" classname="02CategoriesNegativeUnknownUrl"/>
+    <testcase name="[common] Error body follows the error contract" time="0.012" classname="02CategoriesNegativeUnknownUrl"/>
+    <testcase name="Status code is 404" time="0.012" classname="02CategoriesNegativeUnknownUrl"/>
+    <testcase name="Error message is: No endpoint GET /api/v1/unknown" time="0.012" classname="02CategoriesNegativeUnknownUrl"/>
+  </testsuite>
+  <testsuite name="02 Categories - Negative / Invalid data did not change the category" id="0198b47c-edfa-4810-8424-d2a45aca9d3c" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="02CategoriesNegativeInvalidDataDidNotChangeTheCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="02CategoriesNegativeInvalidDataDidNotChangeTheCategory"/>
+    <testcase name="Status code is 200" time="0.013" classname="02CategoriesNegativeInvalidDataDidNotChangeTheCategory"/>
+    <testcase name="Record is exactly as the positive tests left it" time="0.013" classname="02CategoriesNegativeInvalidDataDidNotChangeTheCategory"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Name of 1 character is rejected" id="61265b79-0624-4296-b40a-92af25d4d045" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="03CategoriesBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="03CategoriesBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="03CategoriesBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="Status code is 400" time="0.006" classname="03CategoriesBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="fieldErrors reports: name" time="0.006" classname="03CategoriesBoundaryNameOf1CharacterIsRejected"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Name of 1 character after trimming is rejected" id="a04a345a-f260-47a8-a26a-c731d654aecd" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="[common] Response time is below 2000 ms" time="0.007" classname="03CategoriesBoundaryNameOf1CharacterAfterTrimmingIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.007" classname="03CategoriesBoundaryNameOf1CharacterAfterTrimmingIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.007" classname="03CategoriesBoundaryNameOf1CharacterAfterTrimmingIsRejected"/>
+    <testcase name="Status code is 400" time="0.007" classname="03CategoriesBoundaryNameOf1CharacterAfterTrimmingIsRejected"/>
+    <testcase name="fieldErrors reports: name" time="0.007" classname="03CategoriesBoundaryNameOf1CharacterAfterTrimmingIsRejected"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Name of 2 characters is accepted" id="2ca2fd96-f5b4-4e02-abad-7280dbb2f613" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.021">
+    <testcase name="[common] Response time is below 2000 ms" time="0.021" classname="03CategoriesBoundaryNameOf2CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.021" classname="03CategoriesBoundaryNameOf2CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.021" classname="03CategoriesBoundaryNameOf2CharactersIsAccepted"/>
+    <testcase name="Name has length 2" time="0.021" classname="03CategoriesBoundaryNameOf2CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Name of 50 characters is accepted" id="69641a5d-f986-47cd-ab50-0ad575385f7d" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="[common] Response time is below 2000 ms" time="0.017" classname="03CategoriesBoundaryNameOf50CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.017" classname="03CategoriesBoundaryNameOf50CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.017" classname="03CategoriesBoundaryNameOf50CharactersIsAccepted"/>
+    <testcase name="Name has length 50" time="0.017" classname="03CategoriesBoundaryNameOf50CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Name of 51 characters is rejected" id="008683ed-54d5-48f2-ab32-d6cd0fb4a5d0" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.005">
+    <testcase name="[common] Response time is below 2000 ms" time="0.005" classname="03CategoriesBoundaryNameOf51CharactersIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.005" classname="03CategoriesBoundaryNameOf51CharactersIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.005" classname="03CategoriesBoundaryNameOf51CharactersIsRejected"/>
+    <testcase name="Status code is 400" time="0.005" classname="03CategoriesBoundaryNameOf51CharactersIsRejected"/>
+    <testcase name="fieldErrors reports: name" time="0.005" classname="03CategoriesBoundaryNameOf51CharactersIsRejected"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Description of 255 characters is accepted" id="524fd8ca-33e8-4fe6-b4db-fe8ad5250240" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="03CategoriesBoundaryDescriptionOf255CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="03CategoriesBoundaryDescriptionOf255CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.018" classname="03CategoriesBoundaryDescriptionOf255CharactersIsAccepted"/>
+    <testcase name="Description has length 255" time="0.018" classname="03CategoriesBoundaryDescriptionOf255CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Description of 256 characters is rejected" id="f9dafd52-ad7a-4731-a12f-e1bda87a7564" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="03CategoriesBoundaryDescriptionOf256CharactersIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="03CategoriesBoundaryDescriptionOf256CharactersIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="03CategoriesBoundaryDescriptionOf256CharactersIsRejected"/>
+    <testcase name="Status code is 400" time="0.006" classname="03CategoriesBoundaryDescriptionOf256CharactersIsRejected"/>
+    <testcase name="fieldErrors reports: description" time="0.006" classname="03CategoriesBoundaryDescriptionOf256CharactersIsRejected"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Two invalid fields are both reported" id="ae556d8c-0195-4805-a38b-5bca15b13a40" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="03CategoriesBoundaryTwoInvalidFieldsAreBothReported"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="03CategoriesBoundaryTwoInvalidFieldsAreBothReported"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="03CategoriesBoundaryTwoInvalidFieldsAreBothReported"/>
+    <testcase name="Status code is 400" time="0.004" classname="03CategoriesBoundaryTwoInvalidFieldsAreBothReported"/>
+    <testcase name="fieldErrors reports: name, description" time="0.004" classname="03CategoriesBoundaryTwoInvalidFieldsAreBothReported"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Id beyond 64-bit range is rejected" id="ceeed84f-0272-42ab-a5f3-0de9cd3e6659" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="[common] Response time is below 2000 ms" time="0.005" classname="03CategoriesBoundaryIdBeyond64BitRangeIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.005" classname="03CategoriesBoundaryIdBeyond64BitRangeIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.005" classname="03CategoriesBoundaryIdBeyond64BitRangeIsRejected"/>
+    <testcase name="Status code is 400" time="0.005" classname="03CategoriesBoundaryIdBeyond64BitRangeIsRejected"/>
+  </testsuite>
+  <testsuite name="03 Categories - Boundary / Restore second category name" id="8fc43b6f-53d7-4d03-a7f9-fb6fe79e3af6" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="[common] Response time is below 2000 ms" time="0.019" classname="03CategoriesBoundaryRestoreSecondCategoryName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.019" classname="03CategoriesBoundaryRestoreSecondCategoryName"/>
+    <testcase name="Status code is 200" time="0.019" classname="03CategoriesBoundaryRestoreSecondCategoryName"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Create product" id="6a433bb3-0925-4d8a-a1d9-26d0848b7c96" timestamp="2026-12-30T10:15:22.081Z" tests="8" failures="0" errors="0" time="0.030">
+    <testcase name="[common] Response time is below 2000 ms" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="[common] Content-Type is application/json" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="Status code is 201" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="Body matches the Product schema" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="Body echoes the values sent" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="Category summary matches the category used" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="Location header points at the new product" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+    <testcase name="Save productId for later requests" time="0.030" classname="04ProductsPositiveCreateProduct"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Create product with lower-case SKU and zero stock" id="7dd2c480-d138-4f41-b142-400ae3879283" timestamp="2026-12-30T10:15:22.081Z" tests="8" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="Status code is 201" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="Body matches the Product schema" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="SKU is trimmed and stored in upper case" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="Zero stock is allowed" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="Price is returned with two decimal places" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+    <testcase name="Save productId2 for later requests" time="0.011" classname="04ProductsPositiveCreateProductWithLowerCaseSkuAndZeroStock"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Get product by id" id="681f169c-56b3-4bd5-8430-02c3063f7c2a" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.014">
+    <testcase name="[common] Response time is below 2000 ms" time="0.014" classname="04ProductsPositiveGetProductById"/>
+    <testcase name="[common] Content-Type is application/json" time="0.014" classname="04ProductsPositiveGetProductById"/>
+    <testcase name="Status code is 200" time="0.014" classname="04ProductsPositiveGetProductById"/>
+    <testcase name="Body matches the Product schema" time="0.014" classname="04ProductsPositiveGetProductById"/>
+    <testcase name="Returns the product that was created" time="0.014" classname="04ProductsPositiveGetProductById"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / List products with defaults" id="918a9c9b-7888-4f91-bcb7-fdbf729da654" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="04ProductsPositiveListProductsWithDefaults"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="04ProductsPositiveListProductsWithDefaults"/>
+    <testcase name="Status code is 200" time="0.013" classname="04ProductsPositiveListProductsWithDefaults"/>
+    <testcase name="Body matches the Page schema" time="0.013" classname="04ProductsPositiveListProductsWithDefaults"/>
+    <testcase name="Defaults are page 0 and size 20" time="0.013" classname="04ProductsPositiveListProductsWithDefaults"/>
+    <testcase name="Content is never longer than the page size" time="0.013" classname="04ProductsPositiveListProductsWithDefaults"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Filter by category" id="8cc2df9f-118c-4f9d-a964-2e9c335bc3c9" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="04ProductsPositiveFilterByCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="04ProductsPositiveFilterByCategory"/>
+    <testcase name="Status code is 200" time="0.013" classname="04ProductsPositiveFilterByCategory"/>
+    <testcase name="Body matches the Page schema" time="0.013" classname="04ProductsPositiveFilterByCategory"/>
+    <testcase name="Only this run's two products are returned" time="0.013" classname="04ProductsPositiveFilterByCategory"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / First page of size 1" id="2d417dec-da09-4168-bfe6-1afaa2b0c2d7" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.023">
+    <testcase name="[common] Response time is below 2000 ms" time="0.023" classname="04ProductsPositiveFirstPageOfSize1"/>
+    <testcase name="[common] Content-Type is application/json" time="0.023" classname="04ProductsPositiveFirstPageOfSize1"/>
+    <testcase name="Status code is 200" time="0.023" classname="04ProductsPositiveFirstPageOfSize1"/>
+    <testcase name="Body matches the Page schema" time="0.023" classname="04ProductsPositiveFirstPageOfSize1"/>
+    <testcase name="Paging numbers are correct" time="0.023" classname="04ProductsPositiveFirstPageOfSize1"/>
+    <testcase name="Save firstPageProductId for later requests" time="0.023" classname="04ProductsPositiveFirstPageOfSize1"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Second page of size 1" id="3463e189-0a4a-47fc-be56-9b3dce0f1c62" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.019">
+    <testcase name="[common] Response time is below 2000 ms" time="0.019" classname="04ProductsPositiveSecondPageOfSize1"/>
+    <testcase name="[common] Content-Type is application/json" time="0.019" classname="04ProductsPositiveSecondPageOfSize1"/>
+    <testcase name="Status code is 200" time="0.019" classname="04ProductsPositiveSecondPageOfSize1"/>
+    <testcase name="It is the last page" time="0.019" classname="04ProductsPositiveSecondPageOfSize1"/>
+    <testcase name="It holds a different product than page 0" time="0.019" classname="04ProductsPositiveSecondPageOfSize1"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Page beyond the end is empty" id="ffa06631-4e70-4bd1-ab89-6836717966ba" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="04ProductsPositivePageBeyondTheEndIsEmpty"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="04ProductsPositivePageBeyondTheEndIsEmpty"/>
+    <testcase name="Status code is 200" time="0.013" classname="04ProductsPositivePageBeyondTheEndIsEmpty"/>
+    <testcase name="Content is empty but totals are still reported" time="0.013" classname="04ProductsPositivePageBeyondTheEndIsEmpty"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Largest page size 100" id="d06f813f-c655-4f3b-afa5-1e8c700a1d4a" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="[common] Response time is below 2000 ms" time="0.017" classname="04ProductsPositiveLargestPageSize100"/>
+    <testcase name="[common] Content-Type is application/json" time="0.017" classname="04ProductsPositiveLargestPageSize100"/>
+    <testcase name="Status code is 200" time="0.017" classname="04ProductsPositiveLargestPageSize100"/>
+    <testcase name="Size is accepted" time="0.017" classname="04ProductsPositiveLargestPageSize100"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Sort by price descending" id="5e1c829a-5081-45b2-9afc-ed17b0b4723d" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.021">
+    <testcase name="[common] Response time is below 2000 ms" time="0.021" classname="04ProductsPositiveSortByPriceDescending"/>
+    <testcase name="[common] Content-Type is application/json" time="0.021" classname="04ProductsPositiveSortByPriceDescending"/>
+    <testcase name="Status code is 200" time="0.021" classname="04ProductsPositiveSortByPriceDescending"/>
+    <testcase name="Prices are in descending order" time="0.021" classname="04ProductsPositiveSortByPriceDescending"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Sort by price ascending" id="44f7ec6b-9d99-4e6c-b9b7-395b47344c7e" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.015">
+    <testcase name="[common] Response time is below 2000 ms" time="0.015" classname="04ProductsPositiveSortByPriceAscending"/>
+    <testcase name="[common] Content-Type is application/json" time="0.015" classname="04ProductsPositiveSortByPriceAscending"/>
+    <testcase name="Status code is 200" time="0.015" classname="04ProductsPositiveSortByPriceAscending"/>
+    <testcase name="Prices are in ascending order" time="0.015" classname="04ProductsPositiveSortByPriceAscending"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Sort by name without direction" id="684f6df7-0212-425f-9dcb-85a5e370b99b" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.015">
+    <testcase name="[common] Response time is below 2000 ms" time="0.015" classname="04ProductsPositiveSortByNameWithoutDirection"/>
+    <testcase name="[common] Content-Type is application/json" time="0.015" classname="04ProductsPositiveSortByNameWithoutDirection"/>
+    <testcase name="Status code is 200" time="0.015" classname="04ProductsPositiveSortByNameWithoutDirection"/>
+    <testcase name="Direction defaults to ascending" time="0.015" classname="04ProductsPositiveSortByNameWithoutDirection"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Search by name, ignoring case" id="c573734c-e9f8-4c8d-9756-2bef84e9ad9d" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="04ProductsPositiveSearchByNameIgnoringCase"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="04ProductsPositiveSearchByNameIgnoringCase"/>
+    <testcase name="Status code is 200" time="0.018" classname="04ProductsPositiveSearchByNameIgnoringCase"/>
+    <testcase name="Both products of this run match" time="0.018" classname="04ProductsPositiveSearchByNameIgnoringCase"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Search with no match" id="3926e9dd-83ab-4a43-a0e8-11136ff51069" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.014">
+    <testcase name="[common] Response time is below 2000 ms" time="0.014" classname="04ProductsPositiveSearchWithNoMatch"/>
+    <testcase name="[common] Content-Type is application/json" time="0.014" classname="04ProductsPositiveSearchWithNoMatch"/>
+    <testcase name="Status code is 200" time="0.014" classname="04ProductsPositiveSearchWithNoMatch"/>
+    <testcase name="Empty page, not an error" time="0.014" classname="04ProductsPositiveSearchWithNoMatch"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Search treats % as ordinary text" id="c8278a3f-8a34-4f08-a502-2d7f56aaef01" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+    <testcase name="[common] Content-Type is application/json" time="0.012" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+    <testcase name="Status code is 200" time="0.012" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+    <testcase name="No product name contains a percent sign, so nothing matches" time="0.012" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Search treats _ as ordinary text" id="c28abcde-6f9c-42fa-930b-edb94fd59c22" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+    <testcase name="Status code is 200" time="0.009" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+    <testcase name="No product name contains an underscore, so nothing matches" time="0.009" classname="04ProductsPositiveSearchTreatsAsOrdinaryText"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Filter by price range" id="b454e8f6-3f78-47ca-9a26-5d6ed0a0af60" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.015">
+    <testcase name="[common] Response time is below 2000 ms" time="0.015" classname="04ProductsPositiveFilterByPriceRange"/>
+    <testcase name="[common] Content-Type is application/json" time="0.015" classname="04ProductsPositiveFilterByPriceRange"/>
+    <testcase name="Status code is 200" time="0.015" classname="04ProductsPositiveFilterByPriceRange"/>
+    <testcase name="Only the product inside the range is returned" time="0.015" classname="04ProductsPositiveFilterByPriceRange"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Price range is inclusive at both ends" id="66c7df71-5cc2-4bb2-a2f4-61ea5cf827d7" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.015">
+    <testcase name="[common] Response time is below 2000 ms" time="0.015" classname="04ProductsPositivePriceRangeIsInclusiveAtBothEnds"/>
+    <testcase name="[common] Content-Type is application/json" time="0.015" classname="04ProductsPositivePriceRangeIsInclusiveAtBothEnds"/>
+    <testcase name="Status code is 200" time="0.015" classname="04ProductsPositivePriceRangeIsInclusiveAtBothEnds"/>
+    <testcase name="The product priced exactly 29.50 is returned" time="0.015" classname="04ProductsPositivePriceRangeIsInclusiveAtBothEnds"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Filter by unknown category" id="ac00bcee-e0ab-462a-b576-62d626943862" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="04ProductsPositiveFilterByUnknownCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="04ProductsPositiveFilterByUnknownCategory"/>
+    <testcase name="Status code is 200" time="0.011" classname="04ProductsPositiveFilterByUnknownCategory"/>
+    <testcase name="Empty page, not an error" time="0.011" classname="04ProductsPositiveFilterByUnknownCategory"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / All filters combined" id="3c5307ed-6991-497b-a870-ebdabc1f9907" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="04ProductsPositiveAllFiltersCombined"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="04ProductsPositiveAllFiltersCombined"/>
+    <testcase name="Status code is 200" time="0.010" classname="04ProductsPositiveAllFiltersCombined"/>
+    <testcase name="Exactly the book matches" time="0.010" classname="04ProductsPositiveAllFiltersCombined"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Replace product (PUT)" id="7d8ba09c-e30a-41c5-83ba-543ce7778939" timestamp="2026-12-30T10:15:22.081Z" tests="7" failures="0" errors="0" time="0.020">
+    <testcase name="[common] Response time is below 2000 ms" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+    <testcase name="[common] Content-Type is application/json" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+    <testcase name="Status code is 200" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+    <testcase name="Body matches the Product schema" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+    <testcase name="Every field is replaced" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+    <testcase name="Description left out of a PUT becomes null" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+    <testcase name="A product may keep its own SKU" time="0.020" classname="04ProductsPositiveReplaceProductPut"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Update stock only (PATCH)" id="3a932b82-cb95-4140-a63c-fafefaf8aaa0" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.036">
+    <testcase name="[common] Response time is below 2000 ms" time="0.036" classname="04ProductsPositiveUpdateStockOnlyPatch"/>
+    <testcase name="[common] Content-Type is application/json" time="0.036" classname="04ProductsPositiveUpdateStockOnlyPatch"/>
+    <testcase name="Status code is 200" time="0.036" classname="04ProductsPositiveUpdateStockOnlyPatch"/>
+    <testcase name="Body matches the Product schema" time="0.036" classname="04ProductsPositiveUpdateStockOnlyPatch"/>
+    <testcase name="Stock is changed" time="0.036" classname="04ProductsPositiveUpdateStockOnlyPatch"/>
+    <testcase name="Other fields are left untouched" time="0.036" classname="04ProductsPositiveUpdateStockOnlyPatch"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Update price only (PATCH)" id="2be98c38-8c67-4e3c-8b77-7edf05c3dcfd" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="04ProductsPositiveUpdatePriceOnlyPatch"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="04ProductsPositiveUpdatePriceOnlyPatch"/>
+    <testcase name="Status code is 200" time="0.018" classname="04ProductsPositiveUpdatePriceOnlyPatch"/>
+    <testcase name="Price is changed and stock is untouched" time="0.018" classname="04ProductsPositiveUpdatePriceOnlyPatch"/>
+    <testcase name="Price is returned with two decimal places" time="0.018" classname="04ProductsPositiveUpdatePriceOnlyPatch"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Move product to another category (PATCH)" id="892affbc-7382-4959-bff1-088f8e59bcd4" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.015">
+    <testcase name="[common] Response time is below 2000 ms" time="0.015" classname="04ProductsPositiveMoveProductToAnotherCategoryPatch"/>
+    <testcase name="[common] Content-Type is application/json" time="0.015" classname="04ProductsPositiveMoveProductToAnotherCategoryPatch"/>
+    <testcase name="Status code is 200" time="0.015" classname="04ProductsPositiveMoveProductToAnotherCategoryPatch"/>
+    <testcase name="Category summary shows the new category" time="0.015" classname="04ProductsPositiveMoveProductToAnotherCategoryPatch"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Move product back (PATCH)" id="085c46e3-4f0e-4fc7-b527-adeb5fba6f3f" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="04ProductsPositiveMoveProductBackPatch"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="04ProductsPositiveMoveProductBackPatch"/>
+    <testcase name="Status code is 200" time="0.011" classname="04ProductsPositiveMoveProductBackPatch"/>
+    <testcase name="Category is restored" time="0.011" classname="04ProductsPositiveMoveProductBackPatch"/>
+  </testsuite>
+  <testsuite name="04 Products - Positive / Changes are persisted" id="ed372767-fc85-4563-a0e7-fe7495b16532" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="04ProductsPositiveChangesArePersisted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="04ProductsPositiveChangesArePersisted"/>
+    <testcase name="Status code is 200" time="0.009" classname="04ProductsPositiveChangesArePersisted"/>
+    <testcase name="A fresh GET shows the patched values" time="0.009" classname="04ProductsPositiveChangesArePersisted"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with empty object" id="8ae93fdc-8249-4644-b26a-0df8e07c7ae7" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeCreateWithEmptyObject"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeCreateWithEmptyObject"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeCreateWithEmptyObject"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeCreateWithEmptyObject"/>
+    <testcase name="fieldErrors reports: sku, name, price, stockQuantity, categoryId" time="0.004" classname="05ProductsNegativeCreateWithEmptyObject"/>
+    <testcase name="Exactly one error per missing field" time="0.004" classname="05ProductsNegativeCreateWithEmptyObject"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create without price" id="a447feb4-c13e-4236-9768-15f51a312780" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="05ProductsNegativeCreateWithoutPrice"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="05ProductsNegativeCreateWithoutPrice"/>
+    <testcase name="[common] Error body follows the error contract" time="0.011" classname="05ProductsNegativeCreateWithoutPrice"/>
+    <testcase name="Status code is 400" time="0.011" classname="05ProductsNegativeCreateWithoutPrice"/>
+    <testcase name="fieldErrors reports: price" time="0.011" classname="05ProductsNegativeCreateWithoutPrice"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create without categoryId" id="13da261e-957e-4a77-83a3-478617153905" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeCreateWithoutCategoryId"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeCreateWithoutCategoryId"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeCreateWithoutCategoryId"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeCreateWithoutCategoryId"/>
+    <testcase name="fieldErrors reports: categoryId" time="0.004" classname="05ProductsNegativeCreateWithoutCategoryId"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with unknown categoryId" id="16544f37-f945-49ab-8142-1e0b9ce15011" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="05ProductsNegativeCreateWithUnknownCategoryId"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="05ProductsNegativeCreateWithUnknownCategoryId"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="05ProductsNegativeCreateWithUnknownCategoryId"/>
+    <testcase name="Status code is 400" time="0.008" classname="05ProductsNegativeCreateWithUnknownCategoryId"/>
+    <testcase name="Error message is: Category with id 999999999 does not exist" time="0.008" classname="05ProductsNegativeCreateWithUnknownCategoryId"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with text as price" id="00e2ed1c-13b5-4a9d-8ef7-65c05e937881" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeCreateWithTextAsPrice"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeCreateWithTextAsPrice"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeCreateWithTextAsPrice"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeCreateWithTextAsPrice"/>
+    <testcase name="fieldErrors reports: price" time="0.004" classname="05ProductsNegativeCreateWithTextAsPrice"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with text as stock" id="79110618-fc13-4f96-8c68-34f7032f9de3" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.005">
+    <testcase name="[common] Response time is below 2000 ms" time="0.005" classname="05ProductsNegativeCreateWithTextAsStock"/>
+    <testcase name="[common] Content-Type is application/json" time="0.005" classname="05ProductsNegativeCreateWithTextAsStock"/>
+    <testcase name="[common] Error body follows the error contract" time="0.005" classname="05ProductsNegativeCreateWithTextAsStock"/>
+    <testcase name="Status code is 400" time="0.005" classname="05ProductsNegativeCreateWithTextAsStock"/>
+    <testcase name="fieldErrors reports: stockQuantity" time="0.005" classname="05ProductsNegativeCreateWithTextAsStock"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with decimal stock" id="7601b964-c258-47e6-8121-4190c0a0d7bb" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeCreateWithDecimalStock"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeCreateWithDecimalStock"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeCreateWithDecimalStock"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeCreateWithDecimalStock"/>
+    <testcase name="fieldErrors reports: stockQuantity" time="0.004" classname="05ProductsNegativeCreateWithDecimalStock"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with space in SKU" id="2aa498fe-51a8-4db4-80d0-7492dc766c8d" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.003">
+    <testcase name="[common] Response time is below 2000 ms" time="0.003" classname="05ProductsNegativeCreateWithSpaceInSku"/>
+    <testcase name="[common] Content-Type is application/json" time="0.003" classname="05ProductsNegativeCreateWithSpaceInSku"/>
+    <testcase name="[common] Error body follows the error contract" time="0.003" classname="05ProductsNegativeCreateWithSpaceInSku"/>
+    <testcase name="Status code is 400" time="0.003" classname="05ProductsNegativeCreateWithSpaceInSku"/>
+    <testcase name="fieldErrors reports: sku" time="0.003" classname="05ProductsNegativeCreateWithSpaceInSku"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with symbol in SKU" id="72f293e1-beee-4ac6-91b8-dfad1ff95370" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="05ProductsNegativeCreateWithSymbolInSku"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="05ProductsNegativeCreateWithSymbolInSku"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="05ProductsNegativeCreateWithSymbolInSku"/>
+    <testcase name="Status code is 400" time="0.009" classname="05ProductsNegativeCreateWithSymbolInSku"/>
+    <testcase name="fieldErrors reports: sku" time="0.009" classname="05ProductsNegativeCreateWithSymbolInSku"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with double hyphen in SKU" id="d02ed5a0-b6e2-4ec3-988c-6138f9a7f960" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="05ProductsNegativeCreateWithDoubleHyphenInSku"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="05ProductsNegativeCreateWithDoubleHyphenInSku"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="05ProductsNegativeCreateWithDoubleHyphenInSku"/>
+    <testcase name="Status code is 400" time="0.008" classname="05ProductsNegativeCreateWithDoubleHyphenInSku"/>
+    <testcase name="fieldErrors reports: sku" time="0.008" classname="05ProductsNegativeCreateWithDoubleHyphenInSku"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with blank name" id="f1b5c397-c9aa-4389-96cf-81afe0e1d5de" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="05ProductsNegativeCreateWithBlankName"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="05ProductsNegativeCreateWithBlankName"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="05ProductsNegativeCreateWithBlankName"/>
+    <testcase name="Status code is 400" time="0.008" classname="05ProductsNegativeCreateWithBlankName"/>
+    <testcase name="fieldErrors reports: name" time="0.008" classname="05ProductsNegativeCreateWithBlankName"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with malformed JSON" id="c39b597e-6f4d-415c-b151-461d68240a6a" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeCreateWithMalformedJson"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeCreateWithMalformedJson"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeCreateWithMalformedJson"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeCreateWithMalformedJson"/>
+    <testcase name="Error message is: Request body is missing or is not valid JSON" time="0.004" classname="05ProductsNegativeCreateWithMalformedJson"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create with XML content type" id="bdc05c98-bffa-40fa-b936-d9fa61cf21f2" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="[common] Response time is below 2000 ms" time="0.005" classname="05ProductsNegativeCreateWithXmlContentType"/>
+    <testcase name="[common] Content-Type is application/json" time="0.005" classname="05ProductsNegativeCreateWithXmlContentType"/>
+    <testcase name="[common] Error body follows the error contract" time="0.005" classname="05ProductsNegativeCreateWithXmlContentType"/>
+    <testcase name="Status code is 415" time="0.005" classname="05ProductsNegativeCreateWithXmlContentType"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create duplicate SKU" id="2059ed21-0071-493b-8df0-a3813bea6ce0" timestamp="2026-12-30T10:15:22.081Z" tests="6" failures="0" errors="0" time="0.007">
+    <testcase name="[common] Response time is below 2000 ms" time="0.007" classname="05ProductsNegativeCreateDuplicateSku"/>
+    <testcase name="[common] Content-Type is application/json" time="0.007" classname="05ProductsNegativeCreateDuplicateSku"/>
+    <testcase name="[common] Error body follows the error contract" time="0.007" classname="05ProductsNegativeCreateDuplicateSku"/>
+    <testcase name="Status code is 409" time="0.007" classname="05ProductsNegativeCreateDuplicateSku"/>
+    <testcase name="Error message is: Product with sku '{{sku1}}' already exists" time="0.007" classname="05ProductsNegativeCreateDuplicateSku"/>
+    <testcase name="fieldErrors is empty" time="0.007" classname="05ProductsNegativeCreateDuplicateSku"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Create duplicate SKU in lower case" id="5357d23d-b4e6-40ca-be25-688104e0bbca" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="05ProductsNegativeCreateDuplicateSkuInLowerCase"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="05ProductsNegativeCreateDuplicateSkuInLowerCase"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="05ProductsNegativeCreateDuplicateSkuInLowerCase"/>
+    <testcase name="Status code is 409" time="0.008" classname="05ProductsNegativeCreateDuplicateSkuInLowerCase"/>
+    <testcase name="Error message is: Product with sku '{{sku1}}' already exists" time="0.008" classname="05ProductsNegativeCreateDuplicateSkuInLowerCase"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Replace with another product's SKU" id="66e9c95a-36b5-478a-9a96-39bea68b88fc" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="[common] Response time is below 2000 ms" time="0.007" classname="05ProductsNegativeReplaceWithAnotherProductsSku"/>
+    <testcase name="[common] Content-Type is application/json" time="0.007" classname="05ProductsNegativeReplaceWithAnotherProductsSku"/>
+    <testcase name="[common] Error body follows the error contract" time="0.007" classname="05ProductsNegativeReplaceWithAnotherProductsSku"/>
+    <testcase name="Status code is 409" time="0.007" classname="05ProductsNegativeReplaceWithAnotherProductsSku"/>
+    <testcase name="Error message is: Product with sku '{{sku2}}' already exists" time="0.007" classname="05ProductsNegativeReplaceWithAnotherProductsSku"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Patch to another product's SKU" id="03858a11-136f-4585-8b6e-27c707314f4c" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.015">
+    <testcase name="[common] Response time is below 2000 ms" time="0.015" classname="05ProductsNegativePatchToAnotherProductsSku"/>
+    <testcase name="[common] Content-Type is application/json" time="0.015" classname="05ProductsNegativePatchToAnotherProductsSku"/>
+    <testcase name="[common] Error body follows the error contract" time="0.015" classname="05ProductsNegativePatchToAnotherProductsSku"/>
+    <testcase name="Status code is 409" time="0.015" classname="05ProductsNegativePatchToAnotherProductsSku"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Replace with missing fields" id="18f88de3-02c0-43cb-bf06-cb2864a57acd" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="05ProductsNegativeReplaceWithMissingFields"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="05ProductsNegativeReplaceWithMissingFields"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="05ProductsNegativeReplaceWithMissingFields"/>
+    <testcase name="Status code is 400" time="0.010" classname="05ProductsNegativeReplaceWithMissingFields"/>
+    <testcase name="fieldErrors reports: sku, price, stockQuantity, categoryId" time="0.010" classname="05ProductsNegativeReplaceWithMissingFields"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Patch with negative stock" id="784c24f7-0772-4554-9bb1-0c046ff223b3" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="05ProductsNegativePatchWithNegativeStock"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="05ProductsNegativePatchWithNegativeStock"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="05ProductsNegativePatchWithNegativeStock"/>
+    <testcase name="Status code is 400" time="0.008" classname="05ProductsNegativePatchWithNegativeStock"/>
+    <testcase name="fieldErrors reports: stockQuantity" time="0.008" classname="05ProductsNegativePatchWithNegativeStock"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Patch with unknown category" id="4a8dd5de-7049-4a53-abd5-788a32abf786" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.016">
+    <testcase name="[common] Response time is below 2000 ms" time="0.016" classname="05ProductsNegativePatchWithUnknownCategory"/>
+    <testcase name="[common] Content-Type is application/json" time="0.016" classname="05ProductsNegativePatchWithUnknownCategory"/>
+    <testcase name="[common] Error body follows the error contract" time="0.016" classname="05ProductsNegativePatchWithUnknownCategory"/>
+    <testcase name="Status code is 400" time="0.016" classname="05ProductsNegativePatchWithUnknownCategory"/>
+    <testcase name="Error message is: Category with id 999999999 does not exist" time="0.016" classname="05ProductsNegativePatchWithUnknownCategory"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Get missing product" id="3647e41a-3d48-4c8b-b588-f9486c6f34b1" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="05ProductsNegativeGetMissingProduct"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="05ProductsNegativeGetMissingProduct"/>
+    <testcase name="[common] Error body follows the error contract" time="0.013" classname="05ProductsNegativeGetMissingProduct"/>
+    <testcase name="Status code is 404" time="0.013" classname="05ProductsNegativeGetMissingProduct"/>
+    <testcase name="Error message is: Product with id 999999999 was not found" time="0.013" classname="05ProductsNegativeGetMissingProduct"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Replace missing product" id="6872df98-5ea2-449f-9b17-6ca70cffa8e3" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="05ProductsNegativeReplaceMissingProduct"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="05ProductsNegativeReplaceMissingProduct"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="05ProductsNegativeReplaceMissingProduct"/>
+    <testcase name="Status code is 404" time="0.008" classname="05ProductsNegativeReplaceMissingProduct"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Patch missing product" id="ea5aa52f-bc90-4320-9706-05e97c25e121" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="05ProductsNegativePatchMissingProduct"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="05ProductsNegativePatchMissingProduct"/>
+    <testcase name="[common] Error body follows the error contract" time="0.011" classname="05ProductsNegativePatchMissingProduct"/>
+    <testcase name="Status code is 404" time="0.011" classname="05ProductsNegativePatchMissingProduct"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Delete missing product" id="509b33d2-948d-48a7-b2b5-22d3141d2e3e" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.011">
+    <testcase name="[common] Response time is below 2000 ms" time="0.011" classname="05ProductsNegativeDeleteMissingProduct"/>
+    <testcase name="[common] Content-Type is application/json" time="0.011" classname="05ProductsNegativeDeleteMissingProduct"/>
+    <testcase name="[common] Error body follows the error contract" time="0.011" classname="05ProductsNegativeDeleteMissingProduct"/>
+    <testcase name="Status code is 404" time="0.011" classname="05ProductsNegativeDeleteMissingProduct"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Get with non-numeric id" id="2403777e-76be-4424-8d9e-c2abf9ccd7d1" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeGetWithNonNumericId"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeGetWithNonNumericId"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeGetWithNonNumericId"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeGetWithNonNumericId"/>
+    <testcase name="Error message is: Parameter 'id' has an invalid value: 'abc'" time="0.004" classname="05ProductsNegativeGetWithNonNumericId"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with negative page" id="a2cceefb-a496-4b19-8341-c49edd4a5bb2" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="05ProductsNegativeListWithNegativePage"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="05ProductsNegativeListWithNegativePage"/>
+    <testcase name="[common] Error body follows the error contract" time="0.018" classname="05ProductsNegativeListWithNegativePage"/>
+    <testcase name="Status code is 400" time="0.018" classname="05ProductsNegativeListWithNegativePage"/>
+    <testcase name="fieldErrors reports: page" time="0.018" classname="05ProductsNegativeListWithNegativePage"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with page above the limit" id="0a62e3f6-4c52-41a3-a8e5-a7d6c31a464f" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.003">
+    <testcase name="[common] Response time is below 2000 ms" time="0.003" classname="05ProductsNegativeListWithPageAboveTheLimit"/>
+    <testcase name="[common] Content-Type is application/json" time="0.003" classname="05ProductsNegativeListWithPageAboveTheLimit"/>
+    <testcase name="[common] Error body follows the error contract" time="0.003" classname="05ProductsNegativeListWithPageAboveTheLimit"/>
+    <testcase name="Status code is 400" time="0.003" classname="05ProductsNegativeListWithPageAboveTheLimit"/>
+    <testcase name="fieldErrors reports: page" time="0.003" classname="05ProductsNegativeListWithPageAboveTheLimit"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with page at the 32-bit maximum" id="074c14ad-d160-45f2-aebf-b9971de04cbb" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="05ProductsNegativeListWithPageAtThe32BitMaximum"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="05ProductsNegativeListWithPageAtThe32BitMaximum"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="05ProductsNegativeListWithPageAtThe32BitMaximum"/>
+    <testcase name="Status code is 400" time="0.009" classname="05ProductsNegativeListWithPageAtThe32BitMaximum"/>
+    <testcase name="fieldErrors reports: page" time="0.009" classname="05ProductsNegativeListWithPageAtThe32BitMaximum"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with size 0" id="bc43ef6f-a91e-43f4-9d2e-cefa3e8f0bfd" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="[common] Response time is below 2000 ms" time="0.007" classname="05ProductsNegativeListWithSize0"/>
+    <testcase name="[common] Content-Type is application/json" time="0.007" classname="05ProductsNegativeListWithSize0"/>
+    <testcase name="[common] Error body follows the error contract" time="0.007" classname="05ProductsNegativeListWithSize0"/>
+    <testcase name="Status code is 400" time="0.007" classname="05ProductsNegativeListWithSize0"/>
+    <testcase name="fieldErrors reports: size" time="0.007" classname="05ProductsNegativeListWithSize0"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with size 101" id="9f1004c3-1724-42ee-8872-c0562d7bdcc9" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.005">
+    <testcase name="[common] Response time is below 2000 ms" time="0.005" classname="05ProductsNegativeListWithSize101"/>
+    <testcase name="[common] Content-Type is application/json" time="0.005" classname="05ProductsNegativeListWithSize101"/>
+    <testcase name="[common] Error body follows the error contract" time="0.005" classname="05ProductsNegativeListWithSize101"/>
+    <testcase name="Status code is 400" time="0.005" classname="05ProductsNegativeListWithSize101"/>
+    <testcase name="fieldErrors reports: size" time="0.005" classname="05ProductsNegativeListWithSize101"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with non-numeric size" id="3da80cd0-a504-4ed0-82e0-7dc589fc73da" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="[common] Response time is below 2000 ms" time="0.007" classname="05ProductsNegativeListWithNonNumericSize"/>
+    <testcase name="[common] Content-Type is application/json" time="0.007" classname="05ProductsNegativeListWithNonNumericSize"/>
+    <testcase name="[common] Error body follows the error contract" time="0.007" classname="05ProductsNegativeListWithNonNumericSize"/>
+    <testcase name="Status code is 400" time="0.007" classname="05ProductsNegativeListWithNonNumericSize"/>
+    <testcase name="Error message is: Parameter 'size' has an invalid value: 'abc'" time="0.007" classname="05ProductsNegativeListWithNonNumericSize"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with unknown sort field" id="76d08696-571d-4fbf-ba5d-380d4dc47262" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="05ProductsNegativeListWithUnknownSortField"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="05ProductsNegativeListWithUnknownSortField"/>
+    <testcase name="[common] Error body follows the error contract" time="0.013" classname="05ProductsNegativeListWithUnknownSortField"/>
+    <testcase name="Status code is 400" time="0.013" classname="05ProductsNegativeListWithUnknownSortField"/>
+    <testcase name="Message lists the allowed fields" time="0.013" classname="05ProductsNegativeListWithUnknownSortField"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with invalid sort direction" id="2bf1e431-024a-48eb-a827-2a018d6cb4d4" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="05ProductsNegativeListWithInvalidSortDirection"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="05ProductsNegativeListWithInvalidSortDirection"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="05ProductsNegativeListWithInvalidSortDirection"/>
+    <testcase name="Status code is 400" time="0.006" classname="05ProductsNegativeListWithInvalidSortDirection"/>
+    <testcase name="Error message is: sort direction must be asc or desc" time="0.006" classname="05ProductsNegativeListWithInvalidSortDirection"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with minPrice above maxPrice" id="3630ff48-7b73-4994-b917-db52fc2da026" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.004">
+    <testcase name="[common] Response time is below 2000 ms" time="0.004" classname="05ProductsNegativeListWithMinPriceAboveMaxPrice"/>
+    <testcase name="[common] Content-Type is application/json" time="0.004" classname="05ProductsNegativeListWithMinPriceAboveMaxPrice"/>
+    <testcase name="[common] Error body follows the error contract" time="0.004" classname="05ProductsNegativeListWithMinPriceAboveMaxPrice"/>
+    <testcase name="Status code is 400" time="0.004" classname="05ProductsNegativeListWithMinPriceAboveMaxPrice"/>
+    <testcase name="Error message is: minPrice must not be greater than maxPrice" time="0.004" classname="05ProductsNegativeListWithMinPriceAboveMaxPrice"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with negative minPrice" id="3a29c9e2-3919-4741-90e8-0a0281f93e67" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="05ProductsNegativeListWithNegativeMinPrice"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="05ProductsNegativeListWithNegativeMinPrice"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="05ProductsNegativeListWithNegativeMinPrice"/>
+    <testcase name="Status code is 400" time="0.009" classname="05ProductsNegativeListWithNegativeMinPrice"/>
+    <testcase name="fieldErrors reports: minPrice" time="0.009" classname="05ProductsNegativeListWithNegativeMinPrice"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / List with non-numeric categoryId" id="c6a4888e-3cc0-488e-838a-3ec81df52a9c" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="05ProductsNegativeListWithNonNumericCategoryId"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="05ProductsNegativeListWithNonNumericCategoryId"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="05ProductsNegativeListWithNonNumericCategoryId"/>
+    <testcase name="Status code is 400" time="0.006" classname="05ProductsNegativeListWithNonNumericCategoryId"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / Invalid data did not change the product" id="9c82d06d-9761-4666-a59a-5ace89f05eb7" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.014">
+    <testcase name="[common] Response time is below 2000 ms" time="0.014" classname="05ProductsNegativeInvalidDataDidNotChangeTheProduct"/>
+    <testcase name="[common] Content-Type is application/json" time="0.014" classname="05ProductsNegativeInvalidDataDidNotChangeTheProduct"/>
+    <testcase name="Status code is 200" time="0.014" classname="05ProductsNegativeInvalidDataDidNotChangeTheProduct"/>
+    <testcase name="Record is exactly as the positive tests left it" time="0.014" classname="05ProductsNegativeInvalidDataDidNotChangeTheProduct"/>
+  </testsuite>
+  <testsuite name="05 Products - Negative / No product was created by the invalid requests" id="75634613-3725-40e0-90d5-70fbee712cbd" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.016">
+    <testcase name="[common] Response time is below 2000 ms" time="0.016" classname="05ProductsNegativeNoProductWasCreatedByTheInvalidRequests"/>
+    <testcase name="[common] Content-Type is application/json" time="0.016" classname="05ProductsNegativeNoProductWasCreatedByTheInvalidRequests"/>
+    <testcase name="Status code is 200" time="0.016" classname="05ProductsNegativeNoProductWasCreatedByTheInvalidRequests"/>
+    <testcase name="Search by the negative-test names finds nothing" time="0.016" classname="05ProductsNegativeNoProductWasCreatedByTheInvalidRequests"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Page 100000 is accepted" id="8d069185-e7b3-40eb-8305-2192a5bba67a" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.019">
+    <testcase name="[common] Response time is below 2000 ms" time="0.019" classname="06ProductsBoundaryPage100000IsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.019" classname="06ProductsBoundaryPage100000IsAccepted"/>
+    <testcase name="Status code is 200" time="0.019" classname="06ProductsBoundaryPage100000IsAccepted"/>
+    <testcase name="Highest page number returns an empty page" time="0.019" classname="06ProductsBoundaryPage100000IsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Price 0 is rejected" id="0753683e-a2c4-4cd6-a1b6-948965b3c012" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="06ProductsBoundaryPrice0IsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="06ProductsBoundaryPrice0IsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="06ProductsBoundaryPrice0IsRejected"/>
+    <testcase name="Status code is 400" time="0.008" classname="06ProductsBoundaryPrice0IsRejected"/>
+    <testcase name="fieldErrors reports: price" time="0.008" classname="06ProductsBoundaryPrice0IsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Price -0.01 is rejected" id="994e9ba0-cc48-487a-b811-ded701a4ac85" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="06ProductsBoundaryPrice001IsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="06ProductsBoundaryPrice001IsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="06ProductsBoundaryPrice001IsRejected"/>
+    <testcase name="Status code is 400" time="0.008" classname="06ProductsBoundaryPrice001IsRejected"/>
+    <testcase name="fieldErrors reports: price" time="0.008" classname="06ProductsBoundaryPrice001IsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Price 0.01 is accepted" id="d3fc55ef-13ba-4d27-aba9-de303fa2247a" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="06ProductsBoundaryPrice001IsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="06ProductsBoundaryPrice001IsAccepted"/>
+    <testcase name="Status code is 200" time="0.018" classname="06ProductsBoundaryPrice001IsAccepted"/>
+    <testcase name="Lowest price is stored" time="0.018" classname="06ProductsBoundaryPrice001IsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Price 9999999.99 is accepted" id="4537c2a4-04e1-428d-ab23-03ecd76282ed" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="06ProductsBoundaryPrice999999999IsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="06ProductsBoundaryPrice999999999IsAccepted"/>
+    <testcase name="Status code is 200" time="0.018" classname="06ProductsBoundaryPrice999999999IsAccepted"/>
+    <testcase name="Highest price is stored" time="0.018" classname="06ProductsBoundaryPrice999999999IsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Price 10000000.00 is rejected" id="14a985ed-709f-49f7-9b10-4bc37fdc6026" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="06ProductsBoundaryPrice1000000000IsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="06ProductsBoundaryPrice1000000000IsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="06ProductsBoundaryPrice1000000000IsRejected"/>
+    <testcase name="Status code is 400" time="0.008" classname="06ProductsBoundaryPrice1000000000IsRejected"/>
+    <testcase name="fieldErrors reports: price" time="0.008" classname="06ProductsBoundaryPrice1000000000IsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Price with 3 decimals is rejected" id="d6a175a5-5588-4336-8e36-d6b12ff23751" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="06ProductsBoundaryPriceWith3DecimalsIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="06ProductsBoundaryPriceWith3DecimalsIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="06ProductsBoundaryPriceWith3DecimalsIsRejected"/>
+    <testcase name="Status code is 400" time="0.006" classname="06ProductsBoundaryPriceWith3DecimalsIsRejected"/>
+    <testcase name="fieldErrors reports: price" time="0.006" classname="06ProductsBoundaryPriceWith3DecimalsIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Stock -1 is rejected" id="02de0f6a-4aa4-467e-99a0-50484e6367b2" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="06ProductsBoundaryStock1IsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="06ProductsBoundaryStock1IsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="06ProductsBoundaryStock1IsRejected"/>
+    <testcase name="Status code is 400" time="0.006" classname="06ProductsBoundaryStock1IsRejected"/>
+    <testcase name="fieldErrors reports: stockQuantity" time="0.006" classname="06ProductsBoundaryStock1IsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Stock 0 is accepted" id="c74e32dc-1ebc-4dee-918d-961fb7a95f3b" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.021">
+    <testcase name="[common] Response time is below 2000 ms" time="0.021" classname="06ProductsBoundaryStock0IsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.021" classname="06ProductsBoundaryStock0IsAccepted"/>
+    <testcase name="Status code is 200" time="0.021" classname="06ProductsBoundaryStock0IsAccepted"/>
+    <testcase name="Lowest stock is stored" time="0.021" classname="06ProductsBoundaryStock0IsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Stock 1000000 is accepted" id="62c89c41-97d1-4d57-9013-73c3635cccbc" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.014">
+    <testcase name="[common] Response time is below 2000 ms" time="0.014" classname="06ProductsBoundaryStock1000000IsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.014" classname="06ProductsBoundaryStock1000000IsAccepted"/>
+    <testcase name="Status code is 200" time="0.014" classname="06ProductsBoundaryStock1000000IsAccepted"/>
+    <testcase name="Highest stock is stored" time="0.014" classname="06ProductsBoundaryStock1000000IsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Stock 1000001 is rejected" id="fe6d27cf-48cd-4e1c-9b10-4f11cd4e985d" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="06ProductsBoundaryStock1000001IsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="06ProductsBoundaryStock1000001IsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="06ProductsBoundaryStock1000001IsRejected"/>
+    <testcase name="Status code is 400" time="0.008" classname="06ProductsBoundaryStock1000001IsRejected"/>
+    <testcase name="fieldErrors reports: stockQuantity" time="0.008" classname="06ProductsBoundaryStock1000001IsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Stock beyond 32-bit range is rejected" id="452457e8-82dd-4515-85d6-b5346107eb2e" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="06ProductsBoundaryStockBeyond32BitRangeIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="06ProductsBoundaryStockBeyond32BitRangeIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="06ProductsBoundaryStockBeyond32BitRangeIsRejected"/>
+    <testcase name="Status code is 400" time="0.010" classname="06ProductsBoundaryStockBeyond32BitRangeIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / SKU of 2 characters is rejected" id="d52802ca-41a2-42d1-8a58-4485cd12cfea" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.013">
+    <testcase name="[common] Response time is below 2000 ms" time="0.013" classname="06ProductsBoundarySkuOf2CharactersIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.013" classname="06ProductsBoundarySkuOf2CharactersIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.013" classname="06ProductsBoundarySkuOf2CharactersIsRejected"/>
+    <testcase name="Status code is 400" time="0.013" classname="06ProductsBoundarySkuOf2CharactersIsRejected"/>
+    <testcase name="fieldErrors reports: sku" time="0.013" classname="06ProductsBoundarySkuOf2CharactersIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / SKU of 3 characters is accepted" id="fc4c1b7f-66eb-4a49-a9d4-9f10e18abed9" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.022">
+    <testcase name="[common] Response time is below 2000 ms" time="0.022" classname="06ProductsBoundarySkuOf3CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.022" classname="06ProductsBoundarySkuOf3CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.022" classname="06ProductsBoundarySkuOf3CharactersIsAccepted"/>
+    <testcase name="SKU has length 3" time="0.022" classname="06ProductsBoundarySkuOf3CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / SKU of 20 characters is accepted" id="a7df55d5-0798-4068-8236-15fa9a5054eb" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.020">
+    <testcase name="[common] Response time is below 2000 ms" time="0.020" classname="06ProductsBoundarySkuOf20CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.020" classname="06ProductsBoundarySkuOf20CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.020" classname="06ProductsBoundarySkuOf20CharactersIsAccepted"/>
+    <testcase name="SKU has length 20" time="0.020" classname="06ProductsBoundarySkuOf20CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / SKU of 21 characters is rejected" id="0e86e333-d516-4bbc-b063-60c7ef289309" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="06ProductsBoundarySkuOf21CharactersIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="06ProductsBoundarySkuOf21CharactersIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="06ProductsBoundarySkuOf21CharactersIsRejected"/>
+    <testcase name="Status code is 400" time="0.008" classname="06ProductsBoundarySkuOf21CharactersIsRejected"/>
+    <testcase name="fieldErrors reports: sku" time="0.008" classname="06ProductsBoundarySkuOf21CharactersIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Name of 1 character is rejected" id="f9788700-c9cb-4c0e-9d9c-007dc3eeaa0f" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="[common] Response time is below 2000 ms" time="0.006" classname="06ProductsBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.006" classname="06ProductsBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.006" classname="06ProductsBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="Status code is 400" time="0.006" classname="06ProductsBoundaryNameOf1CharacterIsRejected"/>
+    <testcase name="fieldErrors reports: name" time="0.006" classname="06ProductsBoundaryNameOf1CharacterIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Name of 2 characters is accepted" id="1e9d3579-47b3-4f13-976f-585e534185c9" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.023">
+    <testcase name="[common] Response time is below 2000 ms" time="0.023" classname="06ProductsBoundaryNameOf2CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.023" classname="06ProductsBoundaryNameOf2CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.023" classname="06ProductsBoundaryNameOf2CharactersIsAccepted"/>
+    <testcase name="Name has length 2" time="0.023" classname="06ProductsBoundaryNameOf2CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Name of 100 characters is accepted" id="4d695447-c5e1-44ad-a53b-47de7c4caf9a" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.019">
+    <testcase name="[common] Response time is below 2000 ms" time="0.019" classname="06ProductsBoundaryNameOf100CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.019" classname="06ProductsBoundaryNameOf100CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.019" classname="06ProductsBoundaryNameOf100CharactersIsAccepted"/>
+    <testcase name="Name has length 100" time="0.019" classname="06ProductsBoundaryNameOf100CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Name of 101 characters is rejected" id="e247ec33-d61b-4dad-b9b0-2ad439da5c73" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="[common] Response time is below 2000 ms" time="0.008" classname="06ProductsBoundaryNameOf101CharactersIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.008" classname="06ProductsBoundaryNameOf101CharactersIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.008" classname="06ProductsBoundaryNameOf101CharactersIsRejected"/>
+    <testcase name="Status code is 400" time="0.008" classname="06ProductsBoundaryNameOf101CharactersIsRejected"/>
+    <testcase name="fieldErrors reports: name" time="0.008" classname="06ProductsBoundaryNameOf101CharactersIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Description of 501 characters is rejected" id="dd5bc05a-b6e8-4e4c-a7e9-8f18a664597a" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.009">
+    <testcase name="[common] Response time is below 2000 ms" time="0.009" classname="06ProductsBoundaryDescriptionOf501CharactersIsRejected"/>
+    <testcase name="[common] Content-Type is application/json" time="0.009" classname="06ProductsBoundaryDescriptionOf501CharactersIsRejected"/>
+    <testcase name="[common] Error body follows the error contract" time="0.009" classname="06ProductsBoundaryDescriptionOf501CharactersIsRejected"/>
+    <testcase name="Status code is 400" time="0.009" classname="06ProductsBoundaryDescriptionOf501CharactersIsRejected"/>
+    <testcase name="fieldErrors reports: description" time="0.009" classname="06ProductsBoundaryDescriptionOf501CharactersIsRejected"/>
+  </testsuite>
+  <testsuite name="06 Products - Boundary / Description of 500 characters is accepted" id="dc00f944-dc0c-4415-a8e3-665e412896e4" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="06ProductsBoundaryDescriptionOf500CharactersIsAccepted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.018" classname="06ProductsBoundaryDescriptionOf500CharactersIsAccepted"/>
+    <testcase name="Status code is 200" time="0.018" classname="06ProductsBoundaryDescriptionOf500CharactersIsAccepted"/>
+    <testcase name="Description has length 500" time="0.018" classname="06ProductsBoundaryDescriptionOf500CharactersIsAccepted"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Category with products cannot be deleted" id="d488ce09-0f99-4cac-b1cc-7ced7ca03d30" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="07RelationshipAndCleanupCategoryWithProductsCannotBeDeleted"/>
+    <testcase name="[common] Content-Type is application/json" time="0.012" classname="07RelationshipAndCleanupCategoryWithProductsCannotBeDeleted"/>
+    <testcase name="[common] Error body follows the error contract" time="0.012" classname="07RelationshipAndCleanupCategoryWithProductsCannotBeDeleted"/>
+    <testcase name="Status code is 409" time="0.012" classname="07RelationshipAndCleanupCategoryWithProductsCannotBeDeleted"/>
+    <testcase name="Error message is: Category with id {{categoryId}} still has products and cannot be deleted" time="0.012" classname="07RelationshipAndCleanupCategoryWithProductsCannotBeDeleted"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Category still exists after refused delete" id="e280f84d-9654-4895-a4e5-b70c76602ff9" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="07RelationshipAndCleanupCategoryStillExistsAfterRefusedDelete"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="07RelationshipAndCleanupCategoryStillExistsAfterRefusedDelete"/>
+    <testcase name="Status code is 200" time="0.010" classname="07RelationshipAndCleanupCategoryStillExistsAfterRefusedDelete"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Delete first product" id="00b092c5-2c7e-45eb-9d11-8e3c4064016b" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="[common] Response time is below 2000 ms" time="0.018" classname="07RelationshipAndCleanupDeleteFirstProduct"/>
+    <testcase name="[common] 204 response has no body" time="0.018" classname="07RelationshipAndCleanupDeleteFirstProduct"/>
+    <testcase name="Status code is 204" time="0.018" classname="07RelationshipAndCleanupDeleteFirstProduct"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Deleted product is gone" id="356f4f50-05ad-4438-a1a2-6dabc3a8fb18" timestamp="2026-12-30T10:15:22.081Z" tests="5" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="07RelationshipAndCleanupDeletedProductIsGone"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="07RelationshipAndCleanupDeletedProductIsGone"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="07RelationshipAndCleanupDeletedProductIsGone"/>
+    <testcase name="Status code is 404" time="0.010" classname="07RelationshipAndCleanupDeletedProductIsGone"/>
+    <testcase name="Error message is: Product with id {{productId}} was not found" time="0.010" classname="07RelationshipAndCleanupDeletedProductIsGone"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Deleting the same product again returns 404" id="f3deef4d-9e84-42ae-9e5c-17caf6c3ff1a" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="07RelationshipAndCleanupDeletingTheSameProductAgainReturns404"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="07RelationshipAndCleanupDeletingTheSameProductAgainReturns404"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="07RelationshipAndCleanupDeletingTheSameProductAgainReturns404"/>
+    <testcase name="Status code is 404" time="0.010" classname="07RelationshipAndCleanupDeletingTheSameProductAgainReturns404"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Delete second product" id="7ca9fd23-134c-460d-869c-b63231c83407" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="07RelationshipAndCleanupDeleteSecondProduct"/>
+    <testcase name="[common] 204 response has no body" time="0.012" classname="07RelationshipAndCleanupDeleteSecondProduct"/>
+    <testcase name="Status code is 204" time="0.012" classname="07RelationshipAndCleanupDeleteSecondProduct"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Empty category can now be deleted" id="f22caa70-998a-42b9-b234-de7155bfdf4b" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="[common] Response time is below 2000 ms" time="0.017" classname="07RelationshipAndCleanupEmptyCategoryCanNowBeDeleted"/>
+    <testcase name="[common] 204 response has no body" time="0.017" classname="07RelationshipAndCleanupEmptyCategoryCanNowBeDeleted"/>
+    <testcase name="Status code is 204" time="0.017" classname="07RelationshipAndCleanupEmptyCategoryCanNowBeDeleted"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Deleted category is gone" id="5263c0b0-b2f4-4a1b-8638-5bc01f11d04c" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="[common] Response time is below 2000 ms" time="0.010" classname="07RelationshipAndCleanupDeletedCategoryIsGone"/>
+    <testcase name="[common] Content-Type is application/json" time="0.010" classname="07RelationshipAndCleanupDeletedCategoryIsGone"/>
+    <testcase name="[common] Error body follows the error contract" time="0.010" classname="07RelationshipAndCleanupDeletedCategoryIsGone"/>
+    <testcase name="Status code is 404" time="0.010" classname="07RelationshipAndCleanupDeletedCategoryIsGone"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Delete second category" id="0099411c-1098-45d9-ba7a-d5a1fd9030fe" timestamp="2026-12-30T10:15:22.081Z" tests="3" failures="0" errors="0" time="0.014">
+    <testcase name="[common] Response time is below 2000 ms" time="0.014" classname="07RelationshipAndCleanupDeleteSecondCategory"/>
+    <testcase name="[common] 204 response has no body" time="0.014" classname="07RelationshipAndCleanupDeleteSecondCategory"/>
+    <testcase name="Status code is 204" time="0.014" classname="07RelationshipAndCleanupDeleteSecondCategory"/>
+  </testsuite>
+  <testsuite name="07 Relationship and Cleanup / Nothing from this run is left" id="0be15514-1350-4496-93eb-2ad207d37341" timestamp="2026-12-30T10:15:22.081Z" tests="4" failures="0" errors="0" time="0.012">
+    <testcase name="[common] Response time is below 2000 ms" time="0.012" classname="07RelationshipAndCleanupNothingFromThisRunIsLeft"/>
+    <testcase name="[common] Content-Type is application/json" time="0.012" classname="07RelationshipAndCleanupNothingFromThisRunIsLeft"/>
+    <testcase name="Status code is 200" time="0.012" classname="07RelationshipAndCleanupNothingFromThisRunIsLeft"/>
+    <testcase name="No product of this run remains" time="0.012" classname="07RelationshipAndCleanupNothingFromThisRunIsLeft"/>
+  </testsuite>
+</testsuites>

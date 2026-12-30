@@ -1,0 +1,1130 @@
+newman
+
+PulseAPI
+
+□ 00 Setup
+└ API is up
+  GET http://localhost:8081/v3/api-docs [200 OK, 18.19kB, 27ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  OpenAPI document describes PulseAPI
+  √  Run id was generated
+
+□ 01 Categories - Positive
+└ Create category
+  POST http://localhost:8081/api/v1/categories [201 Created, 399B, 79ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 201
+  √  Body matches the Category schema
+  √  Body echoes the values sent
+  √  Location header points at the new category
+  √  createdAt equals updatedAt on a new record
+  √  Save categoryId for later requests
+  √  Save categoryCreatedAt for later requests
+
+└ Create category without description
+  POST http://localhost:8081/api/v1/categories [201 Created, 362B, 19ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 201
+  √  Body matches the Category schema
+  √  Description defaults to null
+  √  Save categoryId2 for later requests
+
+└ Get category by id
+  GET http://localhost:8081/api/v1/categories/20 [200 OK, 333B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Category schema
+  √  Returns the category that was created
+
+└ List categories
+  GET http://localhost:8081/api/v1/categories [200 OK, 760B, 22ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  ┌
+  │ `Using "tv4" is deprecated. Use "require('ajv')" inste
+  │ ad.`
+  └
+  √  Body is an array of categories
+  √  List contains both categories created in this run
+
+└ Replace category (PUT)
+  PUT http://localhost:8081/api/v1/categories/20 [200 OK, 298B, 25ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Category schema
+  √  Name is replaced
+  √  Description left out of a PUT becomes null
+  √  id and createdAt do not change
+
+└ Replace category keeping its own name
+  PUT http://localhost:8081/api/v1/categories/20 [200 OK, 322B, 20ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  A category may keep its own name (no false duplicate)
+
+└ Update description only (PATCH)
+  PATCH http://localhost:8081/api/v1/categories/20 [200 OK, 315B, 20ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Category schema
+  √  Description is changed
+  √  Name is left untouched
+
+└ PATCH with empty object changes nothing
+  PATCH http://localhost:8081/api/v1/categories/20 [200 OK, 315B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Record is unchanged
+
+└ Name is trimmed on create
+  POST http://localhost:8081/api/v1/categories [201 Created, 361B, 17ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 201
+  √  Surrounding spaces are removed
+  √  Save categoryIdTrim for later requests
+
+└ Delete the trimmed category
+  DELETE http://localhost:8081/api/v1/categories/22 [204 No Content, 112B, 22ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] 204 response has no body
+  √  Status code is 204
+
+□ 02 Categories - Negative
+└ Create without name
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 342B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with empty name
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 415B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with whitespace-only name
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 415B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with null name
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 342B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with name of the wrong type
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 363B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with empty object
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 345B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with malformed JSON
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 327B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Request body is missing or is not valid JSON
+  √  fieldErrors is empty
+
+└ Create with no body
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 327B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Request body is missing or is not valid JSON
+
+└ Create with text/plain content type
+  POST http://localhost:8081/api/v1/categories [415 Unsupported Media Type, 391B, 7ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 415
+  √  Message names the unsupported type
+
+└ Create duplicate name
+  POST http://localhost:8081/api/v1/categories [409 Conflict, 359B, 17ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Error message is: Category with name '{{categoryName2}}' already exists
+  √  fieldErrors is empty
+
+└ Create duplicate name in different case
+  POST http://localhost:8081/api/v1/categories [409 Conflict, 359B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Duplicate check ignores case and spaces
+
+└ Replace with another category's name
+  PUT http://localhost:8081/api/v1/categories/20 [409 Conflict, 359B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Error message is: Category with name '{{categoryName2}}' already exists
+
+└ Patch to another category's name
+  PATCH http://localhost:8081/api/v1/categories/20 [409 Conflict, 362B, 16ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+
+└ Replace without name
+  PUT http://localhost:8081/api/v1/categories/20 [400 Bad Request, 348B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Patch with blank name
+  PATCH http://localhost:8081/api/v1/categories/20 [400 Bad Request, 424B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Get missing category
+  GET http://localhost:8081/api/v1/categories/999999999 [404 Not Found, 358B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+  √  Error message is: Category with id 999999999 was not found
+
+└ Replace missing category
+  PUT http://localhost:8081/api/v1/categories/999999999 [404 Not Found, 355B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+  √  Error message is: Category with id 999999999 was not found
+
+└ Patch missing category
+  PATCH http://localhost:8081/api/v1/categories/999999999 [404 Not Found, 358B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Delete missing category
+  DELETE http://localhost:8081/api/v1/categories/999999999 [404 Not Found, 358B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Get with non-numeric id
+  GET http://localhost:8081/api/v1/categories/abc [400 Bad Request, 329B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Parameter 'id' has an invalid value: 'abc'
+
+└ Get with id 0
+  GET http://localhost:8081/api/v1/categories/0 [404 Not Found, 342B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Get with negative id
+  GET http://localhost:8081/api/v1/categories/-1 [404 Not Found, 344B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ DELETE on the collection URL
+  DELETE http://localhost:8081/api/v1/categories [405 Method Not Allowed, 356B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 405
+  √  Message names the method
+
+└ Unknown URL
+  GET http://localhost:8081/api/v1/unknown [404 Not Found, 336B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+  √  Error message is: No endpoint GET /api/v1/unknown
+
+└ Invalid data did not change the category
+  GET http://localhost:8081/api/v1/categories/20 [200 OK, 315B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Record is exactly as the positive tests left it
+
+□ 03 Categories - Boundary
+└ Name of 1 character is rejected
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 369B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Name of 1 character after trimming is rejected
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 369B, 7ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Name of 2 characters is accepted
+  PATCH http://localhost:8081/api/v1/categories/21 [200 OK, 281B, 21ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Name has length 2
+
+└ Name of 50 characters is accepted
+  PATCH http://localhost:8081/api/v1/categories/21 [200 OK, 329B, 17ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Name has length 50
+
+└ Name of 51 characters is rejected
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 369B, 5ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Description of 255 characters is accepted
+  PATCH http://localhost:8081/api/v1/categories/21 [200 OK, 582B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Description has length 255
+
+└ Description of 256 characters is rejected
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 378B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: description
+
+└ Two invalid fields are both reported
+  POST http://localhost:8081/api/v1/categories [400 Bad Request, 448B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name, description
+
+└ Id beyond 64-bit range is rejected
+  GET http://localhost:8081/api/v1/categories/99999999999999999999 [400 Bad Request, 363B, 5ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+
+└ Restore second category name
+  PUT http://localhost:8081/api/v1/categories/21 [200 OK, 296B, 19ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+
+□ 04 Products - Positive
+└ Create product
+  POST http://localhost:8081/api/v1/products [201 Created, 497B, 30ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 201
+  √  Body matches the Product schema
+  √  Body echoes the values sent
+  √  Category summary matches the category used
+  √  Location header points at the new product
+  √  Save productId for later requests
+
+└ Create product with lower-case SKU and zero stock
+  POST http://localhost:8081/api/v1/products [201 Created, 463B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 201
+  √  Body matches the Product schema
+  √  SKU is trimmed and stored in upper case
+  √  Zero stock is allowed
+  √  Price is returned with two decimal places
+  √  Save productId2 for later requests
+
+└ Get product by id
+  GET http://localhost:8081/api/v1/products/23 [200 OK, 433B, 14ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Product schema
+  √  Returns the product that was created
+
+└ List products with defaults
+  GET http://localhost:8081/api/v1/products [200 OK, 1.46kB, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Page schema
+  √  Defaults are page 0 and size 20
+  √  Content is never longer than the page size
+
+└ Filter by category
+  GET http://localhost:8081/api/v1/products?categoryId=20 [200 OK, 767B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Page schema
+  √  Only this run's two products are returned
+
+└ First page of size 1
+  GET http://localhost:8081/api/v1/products?categoryId=20&size=1&page=0 [200 OK, 524B, 23ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Page schema
+  √  Paging numbers are correct
+  √  Save firstPageProductId for later requests
+
+└ Second page of size 1
+  GET http://localhost:8081/api/v1/products?categoryId=20&size=1&page=1 [200 OK, 490B, 19ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  It is the last page
+  √  It holds a different product than page 0
+
+└ Page beyond the end is empty
+  GET http://localhost:8081/api/v1/products?categoryId=20&size=1&page=50 [200 OK, 248B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Content is empty but totals are still reported
+
+└ Largest page size 100
+  GET http://localhost:8081/api/v1/products?size=100 [200 OK, 1.46kB, 17ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Size is accepted
+
+└ Sort by price descending
+  GET http://localhost:8081/api/v1/products?categoryId=20&sort=price,desc [200 OK, 767B, 21ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Prices are in descending order
+
+└ Sort by price ascending
+  GET http://localhost:8081/api/v1/products?categoryId=20&sort=price,asc [200 OK, 767B, 15ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Prices are in ascending order
+
+└ Sort by name without direction
+  GET http://localhost:8081/api/v1/products?categoryId=20&sort=name [200 OK, 767B, 15ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Direction defaults to ascending
+
+└ Search by name, ignoring case
+  GET http://localhost:8081/api/v1/products?search=my9zbd9r [200 OK, 767B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Both products of this run match
+
+└ Search with no match
+  GET http://localhost:8081/api/v1/products?search=no-such-product-MY9ZBD9R [200 OK, 247B, 14ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Empty page, not an error
+
+└ Search treats % as ordinary text
+  GET http://localhost:8081/api/v1/products?categoryId=20&search=%25 [200 OK, 247B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  No product name contains a percent sign, so nothing matches
+
+└ Search treats _ as ordinary text
+  GET http://localhost:8081/api/v1/products?categoryId=20&search=_ [200 OK, 247B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  No product name contains an underscore, so nothing matches
+
+└ Filter by price range
+  GET http://localhost:8081/api/v1/products?categoryId=20&minPrice=100&maxPrice=1000 [200 OK, 524B, 15ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Only the product inside the range is returned
+
+└ Price range is inclusive at both ends
+  GET http://localhost:8081/api/v1/products?categoryId=20&minPrice=29.50&maxPrice=29.5 [200 OK, 490B, 15ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  The product priced exactly 29.50 is returned
+
+└ Filter by unknown category
+  GET http://localhost:8081/api/v1/products?categoryId=999999999 [200 OK, 247B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Empty page, not an error
+
+└ All filters combined
+  GET http://localhost:8081/api/v1/products?categoryId=20&search=book&minPrice=1&maxPrice=100&sort=price,desc&size=5 [200 OK, 489B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Exactly the book matches
+
+└ Replace product (PUT)
+  PUT http://localhost:8081/api/v1/products/23 [200 OK, 406B, 20ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Product schema
+  √  Every field is replaced
+  √  Description left out of a PUT becomes null
+  √  A product may keep its own SKU
+
+└ Update stock only (PATCH)
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 406B, 36ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Body matches the Product schema
+  √  Stock is changed
+  √  Other fields are left untouched
+
+└ Update price only (PATCH)
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 404B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Price is changed and stock is untouched
+  √  Price is returned with two decimal places
+
+└ Move product to another category (PATCH)
+  PATCH http://localhost:8081/api/v1/products/24 [200 OK, 397B, 15ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Category summary shows the new category
+
+└ Move product back (PATCH)
+  PATCH http://localhost:8081/api/v1/products/24 [200 OK, 399B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Category is restored
+
+└ Changes are persisted
+  GET http://localhost:8081/api/v1/products/23 [200 OK, 404B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  A fresh GET shows the patched values
+
+□ 05 Products - Negative
+└ Create with empty object
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 557B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku, name, price, stockQuantity, categoryId
+  √  Exactly one error per missing field
+
+└ Create without price
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 345B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: price
+
+└ Create without categoryId
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 355B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: categoryId
+
+└ Create with unknown categoryId
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 322B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Category with id 999999999 does not exist
+
+└ Create with text as price
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 363B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: price
+
+└ Create with text as stock
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 379B, 5ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: stockQuantity
+
+└ Create with decimal stock
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 376B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: stockQuantity
+
+└ Create with space in SKU
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 394B, 3ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku
+
+└ Create with symbol in SKU
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 394B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku
+
+└ Create with double hyphen in SKU
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 394B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku
+
+└ Create with blank name
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 411B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Create with malformed JSON
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 322B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Request body is missing or is not valid JSON
+
+└ Create with XML content type
+  POST http://localhost:8081/api/v1/products [415 Unsupported Media Type, 391B, 5ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 415
+
+└ Create duplicate SKU
+  POST http://localhost:8081/api/v1/products [409 Conflict, 351B, 7ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Error message is: Product with sku '{{sku1}}' already exists
+  √  fieldErrors is empty
+
+└ Create duplicate SKU in lower case
+  POST http://localhost:8081/api/v1/products [409 Conflict, 351B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Error message is: Product with sku '{{sku1}}' already exists
+
+└ Replace with another product's SKU
+  PUT http://localhost:8081/api/v1/products/23 [409 Conflict, 354B, 7ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Error message is: Product with sku '{{sku2}}' already exists
+
+└ Patch to another product's SKU
+  PATCH http://localhost:8081/api/v1/products/23 [409 Conflict, 354B, 15ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+
+└ Replace with missing fields
+  PUT http://localhost:8081/api/v1/products/23 [400 Bad Request, 514B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku, price, stockQuantity, categoryId
+
+└ Patch with negative stock
+  PATCH http://localhost:8081/api/v1/products/23 [400 Bad Request, 373B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: stockQuantity
+
+└ Patch with unknown category
+  PATCH http://localhost:8081/api/v1/products/23 [400 Bad Request, 325B, 16ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Category with id 999999999 does not exist
+
+└ Get missing product
+  GET http://localhost:8081/api/v1/products/999999999 [404 Not Found, 355B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+  √  Error message is: Product with id 999999999 was not found
+
+└ Replace missing product
+  PUT http://localhost:8081/api/v1/products/999999999 [404 Not Found, 355B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Patch missing product
+  PATCH http://localhost:8081/api/v1/products/999999999 [404 Not Found, 355B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Delete missing product
+  DELETE http://localhost:8081/api/v1/products/999999999 [404 Not Found, 355B, 11ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Get with non-numeric id
+  GET http://localhost:8081/api/v1/products/abc [400 Bad Request, 327B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Parameter 'id' has an invalid value: 'abc'
+
+└ List with negative page
+  GET http://localhost:8081/api/v1/products?page=-1 [400 Bad Request, 357B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: page
+
+└ List with page above the limit
+  GET http://localhost:8081/api/v1/products?page=100001 [400 Bad Request, 360B, 3ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: page
+
+└ List with page at the 32-bit maximum
+  GET http://localhost:8081/api/v1/products?page=2147483647&size=100 [400 Bad Request, 357B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: page
+
+└ List with size 0
+  GET http://localhost:8081/api/v1/products?size=0 [400 Bad Request, 354B, 7ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: size
+
+└ List with size 101
+  GET http://localhost:8081/api/v1/products?size=101 [400 Bad Request, 357B, 5ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: size
+
+└ List with non-numeric size
+  GET http://localhost:8081/api/v1/products?size=abc [400 Bad Request, 322B, 7ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: Parameter 'size' has an invalid value: 'abc'
+
+└ List with unknown sort field
+  GET http://localhost:8081/api/v1/products?sort=password [400 Bad Request, 387B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Message lists the allowed fields
+
+└ List with invalid sort direction
+  GET http://localhost:8081/api/v1/products?sort=price,up [400 Bad Request, 315B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: sort direction must be asc or desc
+
+└ List with minPrice above maxPrice
+  GET http://localhost:8081/api/v1/products?minPrice=50&maxPrice=10 [400 Bad Request, 323B, 4ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  Error message is: minPrice must not be greater than maxPrice
+
+└ List with negative minPrice
+  GET http://localhost:8081/api/v1/products?minPrice=-1 [400 Bad Request, 360B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: minPrice
+
+└ List with non-numeric categoryId
+  GET http://localhost:8081/api/v1/products?categoryId=abc [400 Bad Request, 331B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+
+└ Invalid data did not change the product
+  GET http://localhost:8081/api/v1/products/23 [200 OK, 404B, 14ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Record is exactly as the positive tests left it
+
+└ No product was created by the invalid requests
+  GET http://localhost:8081/api/v1/products?search=QA-NEG&size=1 [200 OK, 246B, 16ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Search by the negative-test names finds nothing
+
+□ 06 Products - Boundary
+└ Page 100000 is accepted
+  GET http://localhost:8081/api/v1/products?page=100000&size=100 [200 OK, 254B, 19ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Highest page number returns an empty page
+
+└ Price 0 is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 355B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: price
+
+└ Price -0.01 is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 355B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: price
+
+└ Price 0.01 is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 404B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Lowest price is stored
+
+└ Price 9999999.99 is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 410B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Highest price is stored
+
+└ Price 10000000.00 is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 430B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: price
+
+└ Price with 3 decimals is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 367B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: price
+
+└ Stock -1 is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 370B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: stockQuantity
+
+└ Stock 0 is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 409B, 21ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Lowest stock is stored
+
+└ Stock 1000000 is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 415B, 14ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Highest stock is stored
+
+└ Stock 1000001 is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 373B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: stockQuantity
+
+└ Stock beyond 32-bit range is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 325B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+
+└ SKU of 2 characters is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 365B, 13ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku
+
+└ SKU of 3 characters is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 405B, 22ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  SKU has length 3
+
+└ SKU of 20 characters is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 422B, 20ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  SKU has length 20
+
+└ SKU of 21 characters is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 365B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: sku
+
+└ Name of 1 character is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 368B, 6ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Name of 2 characters is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 403B, 23ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Name has length 2
+
+└ Name of 100 characters is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 501B, 19ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Name has length 100
+
+└ Name of 101 characters is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 368B, 8ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: name
+
+└ Description of 501 characters is rejected
+  POST http://localhost:8081/api/v1/products [400 Bad Request, 376B, 9ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 400
+  √  fieldErrors reports: description
+
+└ Description of 500 characters is accepted
+  PATCH http://localhost:8081/api/v1/products/23 [200 OK, 999B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  Description has length 500
+
+□ 07 Relationship and Cleanup
+└ Category with products cannot be deleted
+  DELETE http://localhost:8081/api/v1/categories/20 [409 Conflict, 369B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 409
+  √  Error message is: Category with id {{categoryId}} still has products and cannot be deleted
+
+└ Category still exists after refused delete
+  GET http://localhost:8081/api/v1/categories/20 [200 OK, 315B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+
+└ Delete first product
+  DELETE http://localhost:8081/api/v1/products/23 [204 No Content, 112B, 18ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] 204 response has no body
+  √  Status code is 204
+
+└ Deleted product is gone
+  GET http://localhost:8081/api/v1/products/23 [404 Not Found, 341B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+  √  Error message is: Product with id {{productId}} was not found
+
+└ Deleting the same product again returns 404
+  DELETE http://localhost:8081/api/v1/products/23 [404 Not Found, 341B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Delete second product
+  DELETE http://localhost:8081/api/v1/products/24 [204 No Content, 112B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] 204 response has no body
+  √  Status code is 204
+
+└ Empty category can now be deleted
+  DELETE http://localhost:8081/api/v1/categories/20 [204 No Content, 112B, 17ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] 204 response has no body
+  √  Status code is 204
+
+└ Deleted category is gone
+  GET http://localhost:8081/api/v1/categories/20 [404 Not Found, 344B, 10ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  [common] Error body follows the error contract
+  √  Status code is 404
+
+└ Delete second category
+  DELETE http://localhost:8081/api/v1/categories/21 [204 No Content, 112B, 14ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] 204 response has no body
+  √  Status code is 204
+
+└ Nothing from this run is left
+  GET http://localhost:8081/api/v1/products?search=MY9ZBD9R [200 OK, 247B, 12ms]
+  √  [common] Response time is below 2000 ms
+  √  [common] Content-Type is application/json
+  √  Status code is 200
+  √  No product of this run remains
+
+┌─────────────────────────┬──────────────────┬─────────────────┐
+│                         │         executed │          failed │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              iterations │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│                requests │              142 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│            test-scripts │              284 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│      prerequest-scripts │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              assertions │              669 │               0 │
+├─────────────────────────┴──────────────────┴─────────────────┤
+│ total run duration: 12s                                      │
+├──────────────────────────────────────────────────────────────┤
+│ total data received: 52.02kB (approx)                        │
+├──────────────────────────────────────────────────────────────┤
+│ average response time: 12ms [min: 3ms, max: 79ms, s.d.: 8ms] │
+└──────────────────────────────────────────────────────────────┘
